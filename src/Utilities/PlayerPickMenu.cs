@@ -1,6 +1,5 @@
 using UnityEngine;
 using Il2CppSystem.Collections.Generic;
-using Sentry.Internal.Extensions;
 
 namespace KarakMenu;
 public static class PlayerPickMenu
@@ -41,7 +40,7 @@ public static class PlayerPickMenu
 
         customChoice.Outfits[PlayerOutfitType.Default] = outfit;
 
-        if (!role.IsNull())
+        if (role != null)
         {
             customChoice.Role = role;
         }

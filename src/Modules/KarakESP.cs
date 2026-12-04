@@ -1,5 +1,4 @@
 using UnityEngine;
-using Sentry.Internal.Extensions;
 
 namespace KarakMenu;
 public static class KarakESP
@@ -33,7 +32,7 @@ public static class KarakESP
     {
         try
         {
-            if (info == null || info.IsNull() || info.Role.IsNull()) return false;
+            if (info == null || info.Role == null) return false;
             return info.Role.TeamType == PlayerControl.LocalPlayer.Data.Role.TeamType;
         }
         catch { return false; }
@@ -45,7 +44,7 @@ public static class KarakESP
     {
         if (!CheatToggles.distanceColors) return false;
         if (CheatToggles.espTeamCheck && IsTeammate(info)) return false;
-        return info != null && !info.IsNull() && info.Object != null;
+        return info != null && info.Object != null;
     }
 
     public static void SporeCloudVision(Mushroom mushroom)
@@ -140,7 +139,7 @@ public static class KarakESP
                 // Fetch the NetworkedPlayerInfo of each playerState
                 var data = GameData.Instance.GetPlayerById(playerState.PlayerId);
 
-                if (data.IsNull() || data.Disconnected || data.Outfits[PlayerOutfitType.Default].IsNull()) continue;
+                if (data == null || data.Disconnected || data.Outfits[PlayerOutfitType.Default] == null) continue;
 
                 // Update the player's nametag appropriately
                 playerState.NameText.text = Utils.GetNameTag(data, data.DefaultOutfit.PlayerName);
