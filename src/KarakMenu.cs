@@ -30,7 +30,7 @@ public partial class KarakMenu : BasePlugin
     public static ProtectUI protectUI;
     public static KeybindListener keybindListener;
 
-    public static string karakVersion = "3.2.0";
+    public static string karakVersion = "1.0.3";
     public static List<string> supportedAU = new List<string> { "2026.9.29", "2026.6.5", "2026.3.31" };
     public static bool isPanicked = false;
     public static bool inStealthMode = false;
@@ -243,15 +243,6 @@ public partial class KarakMenu : BasePlugin
                 // noOptionsLimits flag) left over from a previous match, before
                 // it can poison the next "Create Game" — see KarakCheats.ResetOptionLimits.
                 KarakCheats.ResetOptionLimits();
-            }
-
-            if (scene.name == "MainMenu" && !(inStealthMode || isPanicked))
-            {
-                // Warns about unsupported AU versions
-                if (!supportedAU.Contains(Application.version))
-                {
-                    Utils.ShowPopup("\nThis version of KarakMenu and this version of Among Us are incompatible\n\nInstall the right version to avoid problems");
-                }
             }
         }));
     }
