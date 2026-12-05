@@ -1,7 +1,3 @@
-<p align="center">
-  <b>Status: 🟢</b>
-</p>
-
 ![KarakMenu Banner](assets/Karakmenu%20Among%20Us%20Mod%20Banner.png)
 
 <p align="center">
