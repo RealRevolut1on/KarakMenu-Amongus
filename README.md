@@ -2,6 +2,8 @@
   <b>Status: 🟢</b>
 </p>
 
+![KarakMenu Banner](assets/Karakmenu%20Among%20Us%20Mod%20Banner.png)
+
 <p align="center">
   <b>A custom Among Us mod menu with a GUI, deep game hooks and a built-in anticheat for all lobbies.</b>
 </p>
