@@ -48,31 +48,7 @@ Btw this most likely doesn't work on cracked Among Us, you can try if you want. 
      - If it says just `Among Us`, download the **x64** version of BepInEx.
    - Close Among Us completely before continuing.
 
-2. **How to find your Among Us folder:**
-
-   - **Steam:**
-     1. Go to your Steam Library.
-     2. Right-click Among Us in the left sidebar.
-     3. Go to `Manage` → `Browse local files`.
-
-   - **Epic Games:**
-     1. Go to your Library.
-     2. Click the three dots on Among Us and select `Manage`.
-     3. Click the small folder icon next to `Installation`.
-
-   - **itch.io:**
-     1. Open the itch.io app.
-     2. Right-click Among Us in your Library.
-     3. Select `Manage` → `Open folder in Explorer`.
-     4. Open the `AmongUsItch/Itch` folder.
-
-   - **Xbox App / Microsoft Store:**
-     1. Open the Xbox app.
-     2. Find Among Us in your Library.
-     3. Right-click it and select `Manage`.
-     4. Go to the `Files` tab.
-     5. Click `Browse...`.
-     6. Open the `Among Us/Content` folder.
+2. **Get to your Among Us folder in your launcher** 
 
 3. **Installing BepInEx:**
 
