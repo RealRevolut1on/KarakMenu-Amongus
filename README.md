@@ -292,25 +292,32 @@ The noncommercial restriction carries over to forks and new works, so a modified
 <a id="virustotal-scan"></a>
 ## 🛡️ VirusTotal Scan
 
-The screenshot below records a VirusTotal scan of a `KarakMenu.dll` identified by the project as a v1.0.3-19.1 build. At the time of the screenshot, **0 of 59 security vendors** flagged the scanned file.
+The standalone `KarakMenu.dll` published in [KarakMenu v1.0.3-19.1](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.3-19.1) was scanned on VirusTotal. At the time of the screenshot, **0 out of 69 security vendors** flagged the file as malicious. The SHA-256 shown in the report matches the digest of the DLL attached to the GitHub release.
 
-[![VirusTotal scan screenshot — 0/59 detections](assets/Screenshot%202026-12-11%20151825.png)](https://www.virustotal.com/gui/file/256f49904f56794855efa59b3dda7810ce4fc9b9fffafe87d4d11a98975341a4)
+[![VirusTotal scan of KarakMenu v1.0.3-19.1 — 0/69 detections](assets/VirusTotal%20KarakMenu.dll-v1.0.3-19.1.png)](https://www.virustotal.com/gui/file/a2701c59833b322f1119c9e416a9bb1f650a72e6f41cb79e700b79b7004ead4e)
 
-[View the scanned file on VirusTotal](https://www.virustotal.com/gui/file/256f49904f56794855efa59b3dda7810ce4fc9b9fffafe87d4d11a98975341a4) · [View the v1.0.3-19.1 release](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.3-19.1)
+[View the full VirusTotal report](https://www.virustotal.com/gui/file/a2701c59833b322f1119c9e416a9bb1f650a72e6f41cb79e700b79b7004ead4e)
 
 ### File names and SHA-256 verification
 
-Renaming `KarakMenu.dll` to a versioned name such as `KarakMenu-v1.0.3-19.1.dll` does not change its SHA-256 checksum, provided the file contents remain identical.
+The scan displays the original filename, `KarakMenu.dll`. Renaming it to a versioned filename such as `KarakMenu-v1.0.3-19.1.dll` does not change the file contents or its SHA-256 checksum. The checksum identifies the binary itself, regardless of its filename.
 
-| File | SHA-256 |
-| --- | --- |
-| File shown in the VirusTotal screenshot | `256f49904f56794855efa59b3dda7810ce4fc9b9fffafe87d4d11a98975341a4` |
-| Standalone DLL attached to the v1.0.3-19.1 GitHub release (as of 2026-12-11) | `a2701c59833b322f1119c9e416a9bb1f650a72e6f41cb79e700b79b7004ead4e` |
+**SHA-256 (verified against the GitHub release asset):**
 
-> [!IMPORTANT]
-> These two hashes do not currently match. The screenshot therefore cannot verify the exact DLL published in the release. A scan of the matching release binary is needed. A zero-detection result is not a guarantee of safety.
+```text
+a2701c59833b322f1119c9e416a9bb1f650a72e6f41cb79e700b79b7004ead4e
+```
 
-To check a downloaded DLL on Windows, run `Get-FileHash -Algorithm SHA256` in PowerShell with the DLL path as an argument. Compare the result against the hash of the exact file you intend to verify.
+To verify your downloaded DLL on Windows, run the following command in PowerShell from the download folder (adjust the filename if necessary):
+
+```powershell
+Get-FileHash -Path ".\KarakMenu.dll" -Algorithm SHA256
+```
+
+The resulting hash should match the value above for this exact release binary.
+
+> [!NOTE]
+> This scan applies only to the matching v1.0.3-19.1 DLL, not to other releases or bundled ZIP files. VirusTotal results may change over time, and zero detections do not guarantee that a file is safe.
 
 ---
 
