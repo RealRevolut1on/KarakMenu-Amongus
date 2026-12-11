@@ -17,6 +17,7 @@
 - [🛠️ Building From Source](#%EF%B8%8F-building-from-source)
 - [💬 Troubleshooting & FAQ](#-troubleshooting--faq)
 - [📜 Credits](#-credits)
+- [🛡️ VirusTotal Scan](#virustotal-scan)
 - [⚠️ Disclaimer](#%EF%B8%8F-disclaimer)
 
 ---
@@ -53,12 +54,12 @@ Version naming: `v<mod>.<patch>-<Among Us version>`.
 
 | Download (under Assets) | Who should use it? |
 | --- | --- |
-| `BepInEx-1.0.0-x64-EverythingElse.zip` | Fresh installation on a 64-bit game (typically Steam, Epic Games or Xbox/Microsoft Store). |
-| `BepInEx-1.0.0-x86-Itch.zip` | Fresh installation on a 32-bit game (typically itch.io). |
-| `KarakMenu.dll` | You already have a compatible BepInEx 6 IL2CPP installation and only need the mod or an update. |
+| `BepInEx-x64-EverythingElse.zip` (older name: `BepInEx-1.0.0-x64-EverythingElse.zip`) | Fresh installation on a 64-bit game (typically Steam, Epic Games or Xbox/Microsoft Store). |
+| `BepInEx-x86-Itch.zip` (older name: `BepInEx-1.0.0-x86-Itch.zip`) | Fresh installation on a 32-bit game (typically itch.io). |
+| `KarakMenu-<version>.dll` or `KarakMenu.dll` | You already have a compatible BepInEx 6 IL2CPP installation and only need the mod or an update. |
 | `KarakMenu-source.zip` / `Source code` | Developers only; not required to play. |
 
-The bundled ZIPs are intended to contain both BepInEx and KarakMenu, so a separate BepInEx download should not be necessary.
+The bundled ZIPs are intended to contain both BepInEx and KarakMenu, so a separate BepInEx download should not be necessary. Release filenames may use either naming format shown above. If you download a versioned standalone DLL, rename it to `KarakMenu.dll` before placing it in the plugins folder; renaming alone does not change its SHA-256.
 
 <details>
 <summary><b>Not sure whether you need x86 or x64?</b></summary>
@@ -285,6 +286,31 @@ KarakMenu is released under the **[PolyForm Noncommercial License 1.0.0](https:/
 > Required Notice: Copyright RealRevolut1on (https://github.com/RealRevolut1on/KarakMenu-Amongus)
 
 The noncommercial restriction carries over to forks and new works, so a modified version cannot be relicensed commercially. Builds published before this change (up to and including `v1.0.3-19`) were released under GPL-3.0 and remain available under those terms.
+
+---
+
+<a id="virustotal-scan"></a>
+## 🛡️ VirusTotal Scan
+
+The screenshot below records a VirusTotal scan of a `KarakMenu.dll` identified by the project as a v1.0.3-19.1 build. At the time of the screenshot, **0 of 59 security vendors** flagged the scanned file.
+
+[![VirusTotal scan screenshot — 0/59 detections](assets/Screenshot%202026-12-11%20151825.png)](https://www.virustotal.com/gui/file/256f49904f56794855efa59b3dda7810ce4fc9b9fffafe87d4d11a98975341a4)
+
+[View the scanned file on VirusTotal](https://www.virustotal.com/gui/file/256f49904f56794855efa59b3dda7810ce4fc9b9fffafe87d4d11a98975341a4) · [View the v1.0.3-19.1 release](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.3-19.1)
+
+### File names and SHA-256 verification
+
+Renaming `KarakMenu.dll` to a versioned name such as `KarakMenu-v1.0.3-19.1.dll` does not change its SHA-256 checksum, provided the file contents remain identical.
+
+| File | SHA-256 |
+| --- | --- |
+| File shown in the VirusTotal screenshot | `256f49904f56794855efa59b3dda7810ce4fc9b9fffafe87d4d11a98975341a4` |
+| Standalone DLL attached to the v1.0.3-19.1 GitHub release (as of 2026-12-11) | `a2701c59833b322f1119c9e416a9bb1f650a72e6f41cb79e700b79b7004ead4e` |
+
+> [!IMPORTANT]
+> These two hashes do not currently match. The screenshot therefore cannot verify the exact DLL published in the release. A scan of the matching release binary is needed. A zero-detection result is not a guarantee of safety.
+
+To check a downloaded DLL on Windows, run `Get-FileHash -Algorithm SHA256` in PowerShell with the DLL path as an argument. Compare the result against the hash of the exact file you intend to verify.
 
 ---
 
