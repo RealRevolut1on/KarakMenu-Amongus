@@ -22,6 +22,8 @@
 
 ---
 
+PLEASE STAR PLEASE PLSPLSPLS
+
 # 📦 Download Versions
 
 | KarakMenu Version | Among Us Version | Release |
@@ -42,7 +44,7 @@ Version naming: `v<mod>.<patch>-<Among Us version>`.
 # 🔧 Installation Guide
 
 > [!IMPORTANT]
-> You need a legitimate copy of Among Us and a KarakMenu release that matches your installed game version. Use gameplay-changing features only in private lobbies with informed, consenting players and follow the [Among Us Mod Policy](https://www.innersloth.com/among-us-mod-policy/).
+> Ayy so this probably ain't gonna work on cracked versions, I didn't test it (just pay 'em $5). Use gameplay-changing features only in private lobbies with informed, consenting players and follow the [Among Us Mod Policy](https://www.innersloth.com/among-us-mod-policy/). Try not to be an idiot.
 
 ## 🪟 Windows Setup
 
