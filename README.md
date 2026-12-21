@@ -125,6 +125,8 @@ The configuration and log files are generated when BepInEx and KarakMenu run; th
 3. Once the main menu appears, press **Delete (Del)** to open KarakMenu. Press it again to close the menu.
 4. If the menu does not appear, check `BepInEx/LogOutput.log` for plugin loading errors and see the [troubleshooting section](#-troubleshooting--faq) below. A BepInEx console window may also appear depending on configuration.
 
+### Step 5 — PLEASE STAR THE REPO PLEASE PLSPLSPLS
+
 > [!NOTE]
 > Epic Games is the launcher reported as tested in the v1.0.3-19.1 release notes. Other Windows launchers are expected to work but were not confirmed in those notes.
 
