@@ -1,5 +1,6 @@
 using HarmonyLib;
 using Hazel;
+using AmongUs.QuickChat;
 
 namespace KarakMenu;
 
@@ -54,6 +55,47 @@ public static class PlayerControl_RpcSendChat_Whisper
 
     // Short enough that a full-length message plus the tag still fits inside
     // the recipient client's own chat length cap (100/120 depending on build).
+    private const int MaxChatLen = 100;
+    private const string WhisperMarker = "[only you see this] ";
+}
+
+[HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcSendQuickChat))]
+public static class PlayerControl_RpcSendQuickChat_Whisper
+{
+    // Prefix patch of PlayerControl.RpcSendQuickChat to redirect quick chat
+    // to the chosen Whisper target only (Hydra 2.3.0: "Whisper now whispers
+    // Quick Chat messages").
+    public static bool Prefix(PlayerControl __instance, QuickChatPhraseBuilderResult data, ref bool __result)
+    {
+        var target = KarakWhisper.Target;
+        if (target == null || !__instance.AmOwner || target.Data == null || target.Data.Disconnected)
+            return true;
+
+        int targetClientId = AmongUsClient.Instance.GetClientIdFromCharacter(target);
+
+        string text = data.ToChatText();
+        string delivered = TagWhisper(text);
+
+        var writer = AmongUsClient.Instance.StartRpcImmediately(
+            __instance.NetId, (byte)RpcCalls.SendQuickChat, SendOption.Reliable, targetClientId);
+        QuickChatNetData.Serialize(data, writer);
+        AmongUsClient.Instance.FinishRpcImmediately(writer);
+
+        KarakWhisper.ArmPendingEcho(target.Data.PlayerName);
+        HudManager.Instance?.Chat?.AddChat(__instance, TagWhisper(text), false);
+
+        __result = true;
+        return false;
+    }
+
+    private static string TagWhisper(string chatText)
+    {
+        if (string.IsNullOrEmpty(chatText) || chatText.StartsWith(WhisperMarker)) return chatText;
+
+        string tagged = WhisperMarker + chatText;
+        return tagged.Length > MaxChatLen ? tagged.Substring(0, MaxChatLen) : tagged;
+    }
+
     private const int MaxChatLen = 100;
     private const string WhisperMarker = "[only you see this] ";
 }
