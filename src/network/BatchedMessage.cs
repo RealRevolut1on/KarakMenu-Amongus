@@ -1,3 +1,4 @@
+using AmongUs.GameOptions;
 using AmongUs.InnerNet.GameDataMessages;
 using Hazel;
 using InnerNet;
@@ -126,6 +127,16 @@ namespace KarakMenu
             writer.Write((byte)RpcCalls.SetNamePlateStr);
             writer.Write(nameplate);
             writer.Write(seqId);
+            writer.EndMessage();
+        }
+
+        public void QueueExtendLobbyTimer(int extensionId)
+        {
+            writer.StartMessage((byte)GameDataTypes.RpcFlag);
+            writer.WritePacked(LobbyBehaviour.Instance.NetId);
+            writer.Write((byte)RpcCalls.ExtendLobbyTimer);
+            writer.WritePacked(extensionId);
+            writer.Write(true);
             writer.EndMessage();
         }
 

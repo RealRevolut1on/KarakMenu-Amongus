@@ -55,6 +55,7 @@ public static class PlayerPhysics_LateUpdate
         KarakCheats.DestroyLobbyCheat();
         KarakCheats.RecreateLobbyCheat();
         KarakCheats.EndGameNowCheat();
+        KarakCheats.RejoinLobbyCheat();
         KarakCheats.ApplyZeroCdCheat();
         KarakCheats.ForceStartGameCheat();
         KarakCheats.TeleportCursorCheat();
@@ -69,6 +70,7 @@ public static class PlayerPhysics_LateUpdate
         KarakPlayersCheats.ShapeshiftAllIntoSelfCheat();
         KarakPlayersCheats.SpamShapeshiftAllTick();
         KarakPlayersCheats.UnshiftAllCheat();
+        KarakCheats.InfiniteRoleCooldownTick();
 
         KarakPPMCheats.EjectPlayerPPM();
         KarakPPMCheats.KickPlayerPPM();

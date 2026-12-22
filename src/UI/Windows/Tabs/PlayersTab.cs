@@ -207,6 +207,34 @@ public class PlayersTab : ITab
                     KarakPlayersCheats.CyclePlayerColor(player);
             }
             GUILayout.EndHorizontal();
+
+            // ── Row 4: Revive + Noclip + Set Level (host only) ───────────
+            if (isHost)
+            {
+                GUILayout.BeginHorizontal();
+                if (KarakUI.Button("Revive Player", GUILayout.Width(100f), GUILayout.Height(22f)))
+                    KarakCheats.RevivePlayer(player);
+
+                if (KarakUI.Button("Give Noclip", GUILayout.Width(100f), GUILayout.Height(22f)))
+                    KarakCheats.GiveNoclip(player);
+                GUILayout.EndHorizontal();
+
+                GUILayout.BeginHorizontal();
+                bool infRoleOn = KarakCheats.HasInfiniteRoleCooldownTarget(player);
+                bool newInfRoleOn = KarakUI.Toggle(infRoleOn, "Infinite Role CD", $"players-infrolecd-{player.PlayerId}");
+                if (newInfRoleOn != infRoleOn)
+                {
+                    if (newInfRoleOn) KarakCheats.AddInfiniteRoleCooldownTarget(player);
+                    else KarakCheats.RemoveInfiniteRoleCooldownTarget(player);
+                }
+
+                if (KarakUI.Button("Set Level", GUILayout.Width(80f), GUILayout.Height(22f)))
+                    KarakCheats.SetPlayerLevel(player, CheatToggles.setPlayerLevelValue);
+                GUILayout.EndHorizontal();
+
+                CheatToggles.setPlayerLevelValue = (uint)KarakUI.LabeledSlider("Level",
+                    CheatToggles.setPlayerLevelValue, 1f, 100000f, "0");
+            }
         }
 
         KarakUI.EndSection();

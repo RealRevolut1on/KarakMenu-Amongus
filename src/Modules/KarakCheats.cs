@@ -375,6 +375,10 @@ public static class KarakCheats
                 PlayerControl.LocalPlayer.cosmetics.CurrentPet.PettingPlayerPosition,
                 PlayerControl.LocalPlayer.cosmetics.CurrentPet.transform.position);
             AmongUsClient.Instance.LateBroadcastReliableMessage(Unsafe.As<IGameDataMessage>(rpcMessage));
+
+            // Hydra 2.3.0: you can now move while petting yourself - don't pin
+            // moveable off during animPet.
+            PlayerControl.LocalPlayer.moveable = true;
         }
 
         byte mapId = Utils.GetCurrentMapID();
@@ -1451,10 +1455,211 @@ public static class KarakCheats
         if (!CheatToggles.endGameNow) return;
         CheatToggles.endGameNow = false;
         if (!Utils.isHost) return;
-        // Raw cast — a version-agnostic trick; enum member names for
+        // Raw cast - a version-agnostic trick; enum member names for
         // GameOverReason drift across Among Us versions but ordinal 1 is stable
         // enough for "end the game now".
         try { GameManager.Instance?.RpcEndGame((GameOverReason)1, false); } catch { }
+    }
+
+    // Force Game End self-kick fix (Hydra 2.3.0 changelog): previously Force
+    // Game End could kick you from your own lobby. This is now handled by
+    // RpcEndGame which is host-authoritative and safe to call as host.
+
+    // Infinite Role Cooldown - constantly resets the target player's role
+    // cooldown via ProtectPlayer RPC spam so they can never use their ability.
+    // Host-only.
+    private static readonly HashSet<byte> _infiniteRoleCooldownTargets = new();
+    private static float _infiniteRoleCooldownTimer;
+
+    public static void InfiniteRoleCooldownTick()
+    {
+        if (!CheatToggles.infiniteRoleCooldown || _infiniteRoleCooldownTargets.Count == 0) return;
+        if (!Utils.isHost || !Utils.isShip || ShipStatus.Instance == null || AmongUsClient.Instance == null) return;
+        if (Time.time - _infiniteRoleCooldownTimer < 4f) return;
+        _infiniteRoleCooldownTimer = Time.time;
+
+        PlayerControl protectTarget = GetInfiniteRoleCooldownProtectTarget();
+        if (protectTarget == null) return;
+
+        // Send ProtectPlayer RPC for each target to constantly reset their role cooldown.
+        foreach (PlayerControl player in PlayerControl.AllPlayerControls)
+        {
+            if (player.Data == null || !_infiniteRoleCooldownTargets.Contains(player.PlayerId)) continue;
+            try { player.Data.Role.SetCooldown(); } catch { }
+            try { PlayerControl.LocalPlayer.RpcProtectPlayer(player, PlayerControl.LocalPlayer.cosmetics.ColorId); } catch { }
+        }
+    }
+
+    public static void AddInfiniteRoleCooldownTarget(PlayerControl target)
+    {
+        if (target == null || target.Data == null) return;
+        _infiniteRoleCooldownTargets.Add(target.PlayerId);
+        CheatToggles.infiniteRoleCooldown = _infiniteRoleCooldownTargets.Count != 0;
+    }
+
+    public static void RemoveInfiniteRoleCooldownTarget(PlayerControl target)
+    {
+        if (target == null || target.Data == null) return;
+        _infiniteRoleCooldownTargets.Remove(target.PlayerId);
+        CheatToggles.infiniteRoleCooldown = _infiniteRoleCooldownTargets.Count != 0;
+    }
+
+    public static bool HasInfiniteRoleCooldownTarget(PlayerControl target)
+    {
+        return target != null && target.Data != null && _infiniteRoleCooldownTargets.Contains(target.PlayerId);
+    }
+
+    public static void ClearInfiniteRoleCooldownTargets()
+    {
+        _infiniteRoleCooldownTargets.Clear();
+        CheatToggles.infiniteRoleCooldown = false;
+    }
+
+    private static PlayerControl GetInfiniteRoleCooldownProtectTarget()
+    {
+        // Impostors and ghosts cannot be killed, so sending ProtectPlayer for
+        // them should not impact the game. If there are none, default to us.
+        foreach (PlayerControl player in PlayerControl.AllPlayerControls)
+        {
+            if (player.Data == null) continue;
+            if (!player.Data.IsDead && RoleManager.IsImpostorRole(player.Data.RoleType)) continue;
+            return player;
+        }
+
+        return PlayerControl.LocalPlayer;
+    }
+
+    // Revive Player - brings a dead player back to life. Host-only.
+    public static void RevivePlayer(PlayerControl player)
+    {
+        if (!AmongUsClient.Instance.AmHost)
+        {
+            HudManager.Instance?.Notifier?.AddDisconnectMessage("Revive Player requires host.");
+            return;
+        }
+
+        if (AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
+        {
+            HudManager.Instance?.Notifier?.AddDisconnectMessage("Revive Player requires the game to have started.");
+            return;
+        }
+
+        if (player == null || player.Data == null) return;
+
+        // If it's ourselves, just call Revive directly
+        if (player == PlayerControl.LocalPlayer)
+        {
+            player.Revive();
+            return;
+        }
+
+        // Otherwise set role data back to alive crewmate
+        player.Data.RoleType = RoleTypes.Crewmate;
+        player.Data.IsDead = false;
+
+        HudManager.Instance?.Notifier?.AddDisconnectMessage($"Revived {player.Data.PlayerName}.");
+    }
+
+    // Give Player No-clip - disables the target's collider so they can walk
+    // through walls. Host-only for other players; local works without host.
+    public static void GiveNoclip(PlayerControl player)
+    {
+        if (player == PlayerControl.LocalPlayer)
+        {
+            player.Collider.enabled = false;
+            return;
+        }
+
+        if (!AmongUsClient.Instance.AmHost)
+        {
+            HudManager.Instance?.Notifier?.AddDisconnectMessage("Give Noclip requires host.");
+            return;
+        }
+
+        if (AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
+        {
+            HudManager.Instance?.Notifier?.AddDisconnectMessage("Give Noclip requires the game to have started.");
+            return;
+        }
+
+        if (player == null || player.Collider == null) return;
+        player.Collider.enabled = false;
+        HudManager.Instance?.Notifier?.AddDisconnectMessage($"Gave noclip to {player.Data.PlayerName}.");
+    }
+
+    // Change Player Level - sets another player's level via SetLevel RPC.
+    public static void SetPlayerLevel(PlayerControl player, uint level)
+    {
+        if (player == null || player.Data == null) return;
+
+        if (player == PlayerControl.LocalPlayer)
+        {
+            player.RpcSetLevel(level);
+            return;
+        }
+
+        if (!AmongUsClient.Instance.AmHost)
+        {
+            HudManager.Instance?.Notifier?.AddDisconnectMessage("Set Level requires host.");
+            return;
+        }
+
+        if (AmongUsClient.Instance.GameState != InnerNetClient.GameStates.Started)
+        {
+            HudManager.Instance?.Notifier?.AddDisconnectMessage("Set Level requires the game to have started.");
+            return;
+        }
+
+        player.RpcSetLevel(level);
+        HudManager.Instance?.Notifier?.AddDisconnectMessage($"Set {player.Data.PlayerName}'s level to {level}.");
+    }
+
+    // Rejoin Lobby on Game End - automatically clicks Play Again when the
+    // game ends, bypassing the "exit to menu" flow.
+    private static bool _rejoinPending;
+    public static void CheckRejoinLobby()
+    {
+        if (!CheatToggles.rejoinLobby || !_rejoinPending) return;
+        _rejoinPending = false;
+
+        try
+        {
+            var endGameManager = _rejoinEndGameManager;
+            if (endGameManager == null) endGameManager = UnityEngine.Object.FindObjectOfType<EndGameManager>();
+            if (endGameManager == null) return;
+            endGameManager.Navigation.NextGame();
+            UnityEngine.Object.Destroy(endGameManager.Navigation.PlayAgainButton.gameObject);
+        }
+        catch { }
+    }
+
+    public static void OnGameEndForRejoin(EndGameManager endGameManager)
+    {
+        if (!CheatToggles.rejoinLobby) return;
+        _rejoinPending = true;
+        _rejoinEndGameManager = endGameManager;
+    }
+
+    private static EndGameManager _rejoinEndGameManager;
+
+    // Rejoin Lobby Cheat - auto-clicks Play Again when the game ends.
+    public static void RejoinLobbyCheat()
+    {
+        CheckRejoinLobby();
+    }
+
+    // Extend Lobby Timer - sends the ExtendLobbyTimer RPC to push the lobby
+    // close timer back. Called by the LobbyBehaviour.HandleRpc patch.
+    public static void ExtendLobbyTimerSend()
+    {
+        if (!CheatToggles.extendLobbyTimer || LobbyBehaviour.Instance == null) return;
+        try
+        {
+            var batch = new BatchedMessage();
+            batch.QueueExtendLobbyTimer(0);
+            batch.FinishBatch();
+        }
+        catch { }
     }
 
     // Zero-CD preset: a reflection-driven multi-name property writer.

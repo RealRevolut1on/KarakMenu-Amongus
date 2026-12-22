@@ -78,6 +78,7 @@ public class HostOnlyTab : ITab
         KarakUI.BeginSection("Game State");
         if (KarakUI.Action("Force Start Game", "Start"))    CheatToggles.forceStartGame = true;
         CheatToggles.noGameEnd = KarakUI.Toggle(CheatToggles.noGameEnd, "No Game End");
+        CheatToggles.extendLobbyTimer = KarakUI.Toggle(CheatToggles.extendLobbyTimer, "Extend Lobby Timer");
         bool newFlipMap = KarakUI.Toggle(CheatToggles.flipMap, "Flip Map");
         if (newFlipMap != CheatToggles.flipMap)
         {

@@ -213,6 +213,15 @@ public class CheatToggles
     public static bool spamTpAll;
     public static bool teleportAllToVent;
 
+    // Host-Only additions (Hydra 2.3.0 changelog port)
+    public static bool infiniteRoleCooldown;
+    public static bool extendLobbyTimer;
+    public static bool revivePlayer;
+    public static bool giveNoclip;
+    public static bool setPlayerLevel;
+    public static uint setPlayerLevelValue = 100;
+    public static bool rejoinLobby;
+
     // Troll
     public static bool doorHallucination;
     public static bool doorHallucinationAll;
@@ -277,11 +286,17 @@ public class CheatToggles
         kickPlayer = variableToKeep == "kickPlayer" && kickPlayer;
         banPlayer = variableToKeep == "banPlayer" && banPlayer;
         doorHallucination = variableToKeep == "doorHallucination" && doorHallucination;
+        infiniteRoleCooldown = variableToKeep == "infiniteRoleCooldown" && infiniteRoleCooldown;
+        extendLobbyTimer = variableToKeep == "extendLobbyTimer" && extendLobbyTimer;
+        revivePlayer = variableToKeep == "revivePlayer" && revivePlayer;
+        giveNoclip = variableToKeep == "giveNoclip" && giveNoclip;
+        setPlayerLevel = variableToKeep == "setPlayerLevel" && setPlayerLevel;
+        rejoinLobby = variableToKeep == "rejoinLobby" && rejoinLobby;
     }
 
     public static bool ShouldPPMClose()
     {
-        return !setFakeRole && !setFakeAlive && !forceRole && !ejectPlayer && !reportBody && !telekillPlayer && !killPlayer && !spectate && !teleportPlayer && !teleportPlayerToVent && !levelFarm && !copyOutfit && !kickPlayer && !banPlayer && !doorHallucination;
+        return !setFakeRole && !setFakeAlive && !forceRole && !ejectPlayer && !reportBody && !telekillPlayer && !killPlayer && !spectate && !teleportPlayer && !teleportPlayerToVent && !levelFarm && !copyOutfit && !kickPlayer && !banPlayer && !doorHallucination && !revivePlayer && !giveNoclip && !setPlayerLevel;
     }
 
     // Disables all cheat toggles by setting all to false using the cached ToggleFields
