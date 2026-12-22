@@ -42,22 +42,31 @@ public static class KarakLobbyDecal
 // Position: centered horizontally, placed at ~72% of screen height —
 // the empty band below the ship in the lobby scene.
 // Alpha 88% so it reads as a painted-on mark rather than a UI overlay.
+// Drawn via GUI.Box with the texture as the style background because
+// UnityEngine.GUI.DrawTexture is stripped in Among Us' IL2CPP build.
 internal class GraffitiHUD : MonoBehaviour
 {
     private Texture2D _tex;
+    private GUIStyle _style;
     private const float AspectRatio = 1024f / 345f; // logo image native dimensions
 
     private void Start()
     {
         var sprite = Utils.LoadSprite("KarakMenu.Assets.karakmenu_logo.png", 100f);
-        if (sprite != null) _tex = sprite.texture;
+        if (sprite == null) return;
+
+        _tex = sprite.texture;
+        _style = new GUIStyle
+        {
+            normal = { background = _tex }
+        };
     }
 
     private void OnGUI()
     {
         if (!enabled) return;
         if (KarakMenu.inStealthMode || KarakMenu.isPanicked) return;
-        if (_tex == null) return;
+        if (_tex == null || _style == null) return;
 
         float w = Screen.width * 0.195f;   // ~280 px at 1440-wide
         float h = w / AspectRatio;          // maintains native aspect ratio
@@ -65,7 +74,7 @@ internal class GraffitiHUD : MonoBehaviour
         float y = Screen.height * 0.715f;   // centers on the red zone (~580 px at 810 tall)
 
         GUI.color = new Color(1f, 1f, 1f, 0.88f);
-        GUI.DrawTexture(new Rect(x, y, w, h), _tex, ScaleMode.ScaleToFit, true);
+        GUI.Box(new Rect(x, y, w, h), GUIContent.none, _style);
         GUI.color = Color.white;
     }
 }

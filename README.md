@@ -26,6 +26,8 @@
 
 | KarakMenu Version | Among Us Version | Release |
 |-------------------|------------------|---------|
+| **v1.1.1-19.1** | **19.1** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.1.1-19.1) |
+| **v1.1.0-19.1** | **19.1** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.1.0-19.1) |
 | **v1.0.3-19.1** | **19.1** | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.3-19.1) |
 | **v1.0.3-19** | **19** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.3-19) |
 | **v1.0.2-19** | **19** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.2-19) |
@@ -45,9 +47,7 @@ Btw this most likely doesn't work on cracked Among Us, you can try if you want. 
 
 1. **What to download and extract**
    - Run Among Us normally and open Task Manager (`Ctrl + Shift + Esc`).
-   - Find Among Us in the process list:
-     - If it says `Among Us (32-bit)`, download the **x86** version of BepInEx.
-     - If it says just `Among Us`, download the **x64** version of BepInEx.
+   - Among Us is 64-bit on every platform and store — download the **x64** version of BepInEx.
    - Close Among Us completely before continuing.
 
 2. **How to find your Among Us folder:**

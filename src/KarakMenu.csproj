@@ -4,7 +4,8 @@
         <LangVersion>latest</LangVersion>
         <DebugType>embedded</DebugType>
 
-        <VersionPrefix>1.1.0</VersionPrefix>
+        <VersionPrefix>1.1.1</VersionPrefix>
+        <PlatformTarget>x64</PlatformTarget>
         <AssemblyName>KarakMenu</AssemblyName>
         <RootNamespace>KarakMenu</RootNamespace>
         <Description>KarakMenu - an Among Us mod menu</Description>
