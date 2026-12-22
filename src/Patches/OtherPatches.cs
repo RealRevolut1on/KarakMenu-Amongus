@@ -449,6 +449,23 @@ public static class PlayerPurchasesData_GetPurchase
     }
 }
 
+[HarmonyPatch(typeof(MatchInfoHudButton), nameof(MatchInfoHudButton.Update))]
+public static class MatchInfoHudButton_Update
+{
+    // Prefix patch of MatchInfoHudButton.Update to shift the Match Info button left while chat is forced visible
+    public static bool Prefix(MatchInfoHudButton __instance)
+    {
+        if (CheatToggles.enableChat)
+        {
+            __instance.aspectPosition.DistanceFromEdge = MatchInfoHudButton.adjustedDistanceFromEdge;
+
+            return false;
+        }
+
+        return true;
+    }
+}
+
 
 [HarmonyPatch]
 public static class PassiveUiElement_Patches
