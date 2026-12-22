@@ -515,14 +515,41 @@ public static class KarakPPMCheats
         }
     }
 
+    private static PlayerControl _spectateTarget;
+
+    private static void ApplySpectateTarget(PlayerControl target)
+    {
+        try
+        {
+            if (target == null || Camera.main == null) return;
+            var cam = Camera.main.GetComponent<FollowerCamera>();
+            if (cam != null && cam.Target != target) cam.SetTarget(target);
+        }
+        catch { }
+    }
+
+    private static void StopSpectating()
+    {
+        _spectateActive = false;
+        _spectateTarget = null;
+        try
+        {
+            if (PlayerControl.LocalPlayer != null) PlayerControl.LocalPlayer.moveable = true;
+            if (Camera.main != null)
+            {
+                var cam = Camera.main.GetComponent<FollowerCamera>();
+                if (cam != null && PlayerControl.LocalPlayer != null) cam.SetTarget(PlayerControl.LocalPlayer);
+            }
+        }
+        catch { }
+    }
+
     public static void SpectatePPM()
     {
         if (CheatToggles.spectate)
         {
-
             if (!_spectateActive)
             {
-
                 // Close any player pick menus already open & their cheats
                 if (PlayerPickMenu.playerpickMenu != null)
                 {
@@ -535,16 +562,27 @@ public static class KarakPPMCheats
                 // All players are saved to playerList apart from LocalPlayer
                 foreach (var player in PlayerControl.AllPlayerControls)
                 {
-                    if (!player.AmOwner)
+                    if (player != null && !player.AmOwner && player.Data != null && !player.Data.Disconnected)
                     {
                         playerDataList.Add(player.Data);
                     }
                 }
 
+                if (playerDataList.Count == 0)
+                {
+                    CheatToggles.spectate = false;
+                    return;
+                }
+
+                _spectateTarget = null;
+
                 // Player pick menu made for spectating the targeted player
                 PlayerPickMenu.OpenPlayerPickMenu(playerDataList, (Action) (() =>
                 {
-                    Camera.main.gameObject.GetComponent<FollowerCamera>().SetTarget(PlayerPickMenu.targetPlayerData.Object);
+                    var data = PlayerPickMenu.targetPlayerData;
+                    var target = (data != null && !data.Disconnected) ? data.Object : null;
+                    _spectateTarget = target;
+                    ApplySpectateTarget(target);
                 }));
 
                 _spectateActive = true;
@@ -552,25 +590,35 @@ public static class KarakPPMCheats
                 PlayerControl.LocalPlayer.moveable = false; // Can't move while spectating
 
                 CheatToggles.freecam = false; // Disable incompatible cheats while spectating
-
             }
 
-            // Deactivate cheat if menu is closed and no one is getting spectated
-            if (PlayerPickMenu.playerpickMenu == null && Camera.main.gameObject.GetComponent<FollowerCamera>().Target == PlayerControl.LocalPlayer)
+            // Picker closed without picking anyone
+            if (PlayerPickMenu.playerpickMenu == null && _spectateTarget == null)
             {
+                if (_spectateActive) StopSpectating();
                 CheatToggles.spectate = false;
-                PlayerControl.LocalPlayer.moveable = true;
+                return;
+            }
+
+            if (_spectateTarget != null)
+            {
+                // Target left the game — stop spectating.
+                if (_spectateTarget.Data == null || _spectateTarget.Data.Disconnected)
+                {
+                    StopSpectating();
+                    CheatToggles.spectate = false;
+                    return;
+                }
+
+                // Keep the camera locked on the target every tick; the game
+                // resets the camera target in some transitions otherwise.
+                ApplySpectateTarget(_spectateTarget);
             }
         }
         else
         {
             // Deactivate cheat when it is disabled from the Karak GUI
-            if (_spectateActive)
-            {
-                _spectateActive = false;
-                PlayerControl.LocalPlayer.moveable = true;
-                Camera.main.gameObject.GetComponent<FollowerCamera>().SetTarget(PlayerControl.LocalPlayer);
-            }
+            if (_spectateActive) StopSpectating();
         }
     }
 

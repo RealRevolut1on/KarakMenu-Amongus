@@ -27,25 +27,28 @@ public static class KarakPlayersCheats
     //
     // NOTE: repeatedly firing this (Spam below) is a strong anticheat
     // "Hacking" kick trigger — confirmed via live testing, not theoretical.
-    private static System.Collections.IEnumerator CoShapeshiftInto(PlayerControl victim, PlayerControl target)
+    // Queues a shapeshift for one victim, flipping them to Shapeshifter first
+    // if needed (RPCing a shapeshift from a non-Shapeshifter role is what the
+    // anticheat flags). Packets go into one batched message so there's no
+    // per-player delay and no burst of separate messages.
+    private static int ShapeshiftMessageCost(PlayerControl victim)
     {
         var originalRole = victim.Data?.RoleType;
-        bool needsRoleFlip = originalRole != null && originalRole != RoleTypes.Shapeshifter;
+        return originalRole != null && originalRole != RoleTypes.Shapeshifter ? 3 : 1;
+    }
 
-        if (needsRoleFlip)
+    private static void QueueShapeshiftInto(BatchedMessage batch, PlayerControl victim, PlayerControl target, bool shouldAnimate = true)
+    {
+        var originalRole = victim.Data?.RoleType;
+        if (originalRole != null && originalRole != RoleTypes.Shapeshifter)
         {
-            try { victim.RpcSetRole(RoleTypes.Shapeshifter, false); }
-            catch { try { victim.RpcSetRole(RoleTypes.Shapeshifter); } catch { } }
-            yield return new WaitForSeconds(0.5f);
+            batch.QueueSetRole(victim, RoleTypes.Shapeshifter, true);
+            batch.QueueShapeshift(victim, target, shouldAnimate);
+            batch.QueueSetRole(victim, originalRole.Value, true);
         }
-
-        try { victim.RpcShapeshift(target, true); } catch { }
-
-        if (needsRoleFlip)
+        else
         {
-            yield return new WaitForSeconds(0.5f);
-            try { victim.RpcSetRole(originalRole.Value, false); }
-            catch { try { victim.RpcSetRole(originalRole.Value); } catch { } }
+            batch.QueueShapeshift(victim, target, shouldAnimate);
         }
     }
 
@@ -62,15 +65,19 @@ public static class KarakPlayersCheats
         if (candidates.Count == 0) return;
         var fakeTarget = candidates[Random.Range(0, candidates.Count)];
 
-        AmongUsClient.Instance.StartCoroutine(CoShapeshiftInto(victim, fakeTarget));
+        try
+        {
+            var batch = new BatchedMessage();
+            QueueShapeshiftInto(batch, victim, fakeTarget);
+            batch.FinishBatch();
+        }
+        catch { }
     }
 
     // SS All Into Self — every other player appears to shapeshift into YOU
-    // specifically. One-shot. Staggered 0.3s apart per player rather than
-    // firing every RpcSetRole/RpcShapeshift in the same instant — a full
-    // lobby's worth of simultaneous role-flip+shapeshift RPC bursts is
-    // exactly the pattern that got a tester kicked for "Hacking" during
-    // testing. Staggering reduces (does not eliminate) that risk.
+    // specifically. One-shot. All the role-flip + shapeshift RPCs are packed
+    // into batched messages (split at the game's packing limit) instead of
+    // being sent one by one over several seconds.
     public static void ShapeshiftAllIntoSelfCheat()
     {
         if (!CheatToggles.ssAllIntoSelf) return;
@@ -78,25 +85,33 @@ public static class KarakPlayersCheats
 
         if (!Utils.isHost || PlayerControl.LocalPlayer == null || ShipStatus.Instance == null || AmongUsClient.Instance == null) return;
 
-        AmongUsClient.Instance.StartCoroutine(CoShapeshiftAllIntoSelfStaggered());
-    }
-
-    private static System.Collections.IEnumerator CoShapeshiftAllIntoSelfStaggered()
-    {
-        var targets = new List<PlayerControl>();
-        foreach (var p in PlayerControl.AllPlayerControls)
-            if (p != null && !p.AmOwner && p.Data != null && !p.Data.Disconnected) targets.Add(p);
-
-        foreach (var p in targets)
+        try
         {
-            AmongUsClient.Instance.StartCoroutine(CoShapeshiftInto(p, PlayerControl.LocalPlayer));
-            yield return new WaitForSeconds(0.3f);
+            int packingLimit = Mathf.Max(1, AmongUsClient.Instance.GetMaxMessagePackingLimit());
+            var batch = new BatchedMessage();
+
+            foreach (var p in PlayerControl.AllPlayerControls)
+            {
+                if (p == null || p.AmOwner || p.Data == null || p.Data.Disconnected) continue;
+
+                int cost = ShapeshiftMessageCost(p);
+                if (batch.msgCount > 0 && batch.msgCount + cost > packingLimit)
+                {
+                    batch.FinishBatch();
+                    batch = new BatchedMessage();
+                }
+
+                QueueShapeshiftInto(batch, p, PlayerControl.LocalPlayer);
+            }
+
+            batch.FinishBatch();
         }
+        catch { }
     }
 
     // Spam SS All Into Random — every player repeatedly, randomly shapeshifts
-    // into someone else. Toggle, throttled to every 3s (this is already a
-    // heavy RPC burst — going faster is what gets people kicked for "Hacking").
+    // into someone else. Toggle, throttled to every 3s; each round is batched
+    // into as few messages as the packing limit allows.
     private static float _spamShapeshiftTimer;
 
     public static void SpamShapeshiftAllTick()
@@ -110,16 +125,32 @@ public static class KarakPlayersCheats
             if (p != null && p.Data != null && !p.Data.Disconnected) players.Add(p);
         if (players.Count < 2) return;
 
-        foreach (var victim in players)
+        try
         {
-            PlayerControl target;
-            int guard = 0;
-            do { target = players[Random.Range(0, players.Count)]; guard++; }
-            while (target == victim && guard < 8);
-            if (target == victim) continue;
+            int packingLimit = Mathf.Max(1, AmongUsClient.Instance.GetMaxMessagePackingLimit());
+            var batch = new BatchedMessage();
 
-            AmongUsClient.Instance.StartCoroutine(CoShapeshiftInto(victim, target));
+            foreach (var victim in players)
+            {
+                PlayerControl target;
+                int guard = 0;
+                do { target = players[Random.Range(0, players.Count)]; guard++; }
+                while (target == victim && guard < 8);
+                if (target == victim) continue;
+
+                int cost = ShapeshiftMessageCost(victim);
+                if (batch.msgCount > 0 && batch.msgCount + cost > packingLimit)
+                {
+                    batch.FinishBatch();
+                    batch = new BatchedMessage();
+                }
+
+                QueueShapeshiftInto(batch, victim, target);
+            }
+
+            batch.FinishBatch();
         }
+        catch { }
     }
 
     // Unshift All — reverts everyone's current shapeshift back to normal. One-shot.
@@ -139,37 +170,37 @@ public static class KarakPlayersCheats
 
         if (!Utils.isHost || ShipStatus.Instance == null || AmongUsClient.Instance == null) return;
 
-        AmongUsClient.Instance.StartCoroutine(CoUnshiftAllStaggered());
-    }
-
-    private static System.Collections.IEnumerator CoUnshiftAllStaggered()
-    {
-        var targets = new List<PlayerControl>();
-        foreach (var p in PlayerControl.AllPlayerControls)
+        try
         {
-            if (p == null || p.Data == null || p.Data.Disconnected) continue;
+            int packingLimit = Mathf.Max(1, AmongUsClient.Instance.GetMaxMessagePackingLimit());
+            var batch = new BatchedMessage();
 
-            // Never shift YOU — RpcShapeshift(self) from a non-shapeshifter role
-            // (Judge/Crewmate/etc.) is an invalid RPC and is exactly what was
-            // getting the local player kicked. This is also why SS-All-Into-Self,
-            // which skips AmOwner, never kicks.
-            if (p.AmOwner) continue;
+            foreach (var p in PlayerControl.AllPlayerControls)
+            {
+                if (p == null || p.Data == null || p.Data.Disconnected) continue;
 
-            // Only players who can actually shapeshift — there's nothing to
-            // revert on anyone else, and it just adds to the RPC burst.
-            if (p.Data.RoleType != RoleTypes.Shapeshifter) continue;
+                // Never shift YOU — RpcShapeshift(self) from a non-shapeshifter role
+                // (Judge/Crewmate/etc.) is an invalid RPC and is exactly what was
+                // getting the local player kicked. This is also why SS-All-Into-Self,
+                // which skips AmOwner, never kicks.
+                if (p.AmOwner) continue;
 
-            targets.Add(p);
+                // Only players who can actually shapeshift — there's nothing to
+                // revert on anyone else, and it just adds to the RPC burst.
+                if (p.Data.RoleType != RoleTypes.Shapeshifter) continue;
+
+                if (batch.msgCount > 0 && batch.msgCount + 1 > packingLimit)
+                {
+                    batch.FinishBatch();
+                    batch = new BatchedMessage();
+                }
+
+                batch.QueueShapeshift(p, p, true);
+            }
+
+            batch.FinishBatch();
         }
-
-        // Staggered like CoShapeshiftAllIntoSelfStaggered: firing a whole
-        // lobby's worth of RpcShapeshift in a single frame is the pattern that
-        // gets the sender kicked for "Hacking".
-        foreach (var p in targets)
-        {
-            try { p.RpcShapeshift(p, true); } catch { }
-            yield return new WaitForSeconds(0.3f);
-        }
+        catch { }
     }
 
     // ---------------------------------------------------------------------
@@ -211,24 +242,28 @@ public static class KarakPlayersCheats
     private static float _jailTimer;
     private static Vent _jailVent;
     private static PlainShipRoom _jailRoom;
+    private static ShipStatus _jailShip;
 
     public static void JailTick()
     {
-        if (JailTargets.Count == 0 || !Utils.isShip || ShipStatus.Instance == null)
+        var ship = ShipStatus.Instance;
+        if (JailTargets.Count == 0 || !Utils.isShip || ship == null)
         {
             _jailVent = null;
             _jailRoom = null;
+            _jailShip = null;
             return;
         }
 
-        // Resolved once per jail session, not every tick — vents don't move
-        // mid-round, and re-resolving lets it recover if a map/round changes.
-        if (_jailVent == null)
+        // Resolved once per ship instance — vents don't move mid-round, but a
+        // new map/round spawns new vents so drop the cached references then.
+        if (_jailShip != ship || _jailVent == null)
         {
+            _jailShip = ship;
             _jailVent = KarakCheats.GetJailVent();
-            if (_jailVent == null) return; // this map has no Navigation room
-            _jailRoom = Utils.GetRoomFromPosition(_jailVent.transform.position);
+            _jailRoom = _jailVent != null ? Utils.GetRoomFromPosition(_jailVent.transform.position) : null;
         }
+        if (_jailVent == null || _jailRoom == null) return; // this map has no usable jail room
 
         _jailTimer += Time.deltaTime;
         if (_jailTimer < 0.5f) return;
@@ -236,10 +271,15 @@ public static class KarakPlayersCheats
 
         foreach (var p in PlayerControl.AllPlayerControls)
         {
-            if (p == null || p.Data == null || p.Data.Disconnected || p.Data.IsDead || p.AmOwner) continue;
-            if (!JailTargets.Contains(p.PlayerId)) continue;
-            if (Utils.GetRoomFromPosition(p.GetTruePosition()) == _jailRoom) continue;
-            KarakCheats.HostAwareVentSnap(p, _jailVent);
+            try
+            {
+                if (p == null || p.Data == null || p.Data.Disconnected || p.Data.IsDead || p.AmOwner) continue;
+                if (p.NetTransform == null || p.MyPhysics == null) continue;
+                if (!JailTargets.Contains(p.PlayerId)) continue;
+                if (Utils.GetRoomFromPosition(p.GetTruePosition()) == _jailRoom) continue;
+                KarakCheats.HostAwareVentSnap(p, _jailVent);
+            }
+            catch { }
         }
     }
 

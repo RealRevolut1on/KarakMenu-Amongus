@@ -376,8 +376,8 @@ public static class KarakCheats
                 PlayerControl.LocalPlayer.cosmetics.CurrentPet.transform.position);
             AmongUsClient.Instance.LateBroadcastReliableMessage(Unsafe.As<IGameDataMessage>(rpcMessage));
 
-            // Hydra 2.3.0: you can now move while petting yourself - don't pin
-            // moveable off during animPet.
+            // You can move while petting yourself - don't pin moveable off
+            // during animPet.
             PlayerControl.LocalPlayer.moveable = true;
         }
 
@@ -821,9 +821,10 @@ public static class KarakCheats
             try { target.MyPhysics?.RpcBootFromVent(ventId); } catch { }
             return;
         }
+        if (target.MyPhysics == null) return;
 
         var pid = target.Data.PlayerId;
-        if (!_ventSeqIds.TryGetValue(pid, out var seq)) seq = 1000;
+        if (!_ventSeqIds.TryGetValue(pid, out var seq)) seq = 10000; // supersede real sequence IDs
         SendVentPair(target, ventId, AmongUsClient.Instance.HostId, seq);
         _ventSeqIds[pid] = (ushort)(seq + 2);
     }
@@ -949,7 +950,13 @@ public static class KarakCheats
     // mimicking a legitimate self-initiated vent action instead.
     public static void HostAwareVentSnap(PlayerControl target, Vent vent)
     {
-        if (Utils.isHost) target.NetTransform.RpcSnapTo(vent.transform.position);
+        if (target == null || vent == null || target.AmOwner) return;
+        if (Utils.isHost)
+        {
+            // Host-side teleport through the vent-boot RPC; sending a raw SnapTo
+            // for someone else's NetTransform can get the sender kicked.
+            try { target.MyPhysics?.RpcBootFromVent(vent.Id); } catch { }
+        }
         else VentTP(target, vent.Id);
     }
 
@@ -1454,16 +1461,19 @@ public static class KarakCheats
     {
         if (!CheatToggles.endGameNow) return;
         CheatToggles.endGameNow = false;
-        if (!Utils.isHost) return;
-        // Raw cast - a version-agnostic trick; enum member names for
-        // GameOverReason drift across Among Us versions but ordinal 1 is stable
-        // enough for "end the game now".
-        try { GameManager.Instance?.RpcEndGame((GameOverReason)1, false); } catch { }
+        if (!Utils.isHost || AmongUsClient.Instance == null) return;
+        // Send the EndGame message straight through AmongUsClient instead of
+        // GameManager.RpcEndGame — the client-level message is host-authoritative
+        // and doesn't kick the host from their own lobby.
+        try
+        {
+            MessageWriter writer = AmongUsClient.Instance.StartEndGame();
+            writer.Write((byte)(GameOverReason)1);
+            writer.Write(false);
+            AmongUsClient.Instance.FinishEndGame(writer);
+        }
+        catch { }
     }
-
-    // Force Game End self-kick fix (Hydra 2.3.0 changelog): previously Force
-    // Game End could kick you from your own lobby. This is now handled by
-    // RpcEndGame which is host-authoritative and safe to call as host.
 
     // Infinite Role Cooldown - constantly resets the target player's role
     // cooldown via ProtectPlayer RPC spam so they can never use their ability.
@@ -1481,13 +1491,34 @@ public static class KarakCheats
         PlayerControl protectTarget = GetInfiniteRoleCooldownProtectTarget();
         if (protectTarget == null) return;
 
-        // Send ProtectPlayer RPC for each target to constantly reset their role cooldown.
-        foreach (PlayerControl player in PlayerControl.AllPlayerControls)
+        // The ProtectPlayer RPC handler resets the source player's role
+        // cooldown, even if they aren't the Guardian Angel. Queue one per
+        // targeted player in a single batch, pretending the target sent it.
+        try
         {
-            if (player.Data == null || !_infiniteRoleCooldownTargets.Contains(player.PlayerId)) continue;
-            try { player.Data.Role.SetCooldown(); } catch { }
-            try { PlayerControl.LocalPlayer.RpcProtectPlayer(player, PlayerControl.LocalPlayer.cosmetics.ColorId); } catch { }
+            int packingLimit = Mathf.Max(1, AmongUsClient.Instance.GetMaxMessagePackingLimit());
+            BatchedMessage batch = new BatchedMessage();
+            batch.skipLocalHandling = true;
+
+            foreach (PlayerControl player in PlayerControl.AllPlayerControls)
+            {
+                if (player == null || player.Data == null || player.Data.Disconnected) continue;
+                if (!_infiniteRoleCooldownTargets.Contains(player.PlayerId)) continue;
+
+                if (batch.msgCount >= packingLimit)
+                {
+                    batch.FinishBatch();
+                    batch = new BatchedMessage();
+                    batch.skipLocalHandling = true;
+                }
+
+                try { player.Data.Role.SetCooldown(); } catch { }
+                batch.QueueProtectPlayer(player, protectTarget);
+            }
+
+            batch.FinishBatch();
         }
+        catch { }
     }
 
     public static void AddInfiniteRoleCooldownTarget(PlayerControl target)
@@ -1529,10 +1560,25 @@ public static class KarakCheats
         return PlayerControl.LocalPlayer;
     }
 
+    // Spawns a throwaway PlayerControl whose PlayerId matches the target's,
+    // owned by the local client. RPCs sent from it modify the target's
+    // NetworkedPlayerInfo instead of our own (used by Revive/Noclip/Set Level).
+    private static PlayerControl SpawnHijackPlayer(PlayerControl target)
+    {
+        if (target == null || target.Data == null || AmongUsClient.Instance == null) return null;
+        PlayerControl prefab = AmongUsClient.Instance.PlayerPrefab;
+        if (prefab == null) return null;
+
+        PlayerControl hijack = UnityEngine.Object.Instantiate(prefab);
+        hijack.PlayerId = target.PlayerId;
+        hijack.DespawnOnDestroy = false;
+        return hijack;
+    }
+
     // Revive Player - brings a dead player back to life. Host-only.
     public static void RevivePlayer(PlayerControl player)
     {
-        if (!AmongUsClient.Instance.AmHost)
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost)
         {
             HudManager.Instance?.Notifier?.AddDisconnectMessage("Revive Player requires host.");
             return;
@@ -1546,31 +1592,55 @@ public static class KarakCheats
 
         if (player == null || player.Data == null) return;
 
-        // If it's ourselves, just call Revive directly
-        if (player == PlayerControl.LocalPlayer)
+        try
         {
-            player.Revive();
-            return;
+            KarakNpiShim.Active = true;
+
+            // Spawn a hijacked PlayerControl bound to the target's PlayerId,
+            // send SetRole(Crewmate, canOverride) on it, then despawn it.
+            PlayerControl hijack = SpawnHijackPlayer(player);
+            if (hijack == null) return;
+
+            BatchedMessage batch = new BatchedMessage();
+            batch.QueueSpawn(hijack, AmongUsClient.Instance.ClientId, SpawnFlags.None);
+
+            // Skip local handling so our own UI doesn't switch to the hijack.
+            batch.skipLocalHandling = true;
+            batch.QueueSetRole(hijack, RoleTypes.Crewmate, true);
+            batch.skipLocalHandling = false;
+
+            batch.QueueDespawn(hijack.MyPhysics);
+            batch.FinishBatch();
+
+            if (player == PlayerControl.LocalPlayer)
+            {
+                player.Revive();
+            }
+            else
+            {
+                // Local copy of the target's data (remote client was updated by SetRole).
+                player.Data.RoleType = RoleTypes.Crewmate;
+                player.Data.IsDead = false;
+            }
+
+            HudManager.Instance?.Notifier?.AddDisconnectMessage($"Revived {player.Data.PlayerName}.");
         }
-
-        // Otherwise set role data back to alive crewmate
-        player.Data.RoleType = RoleTypes.Crewmate;
-        player.Data.IsDead = false;
-
-        HudManager.Instance?.Notifier?.AddDisconnectMessage($"Revived {player.Data.PlayerName}.");
+        catch { }
     }
 
-    // Give Player No-clip - disables the target's collider so they can walk
-    // through walls. Host-only for other players; local works without host.
+    // Give Player No-clip - gives another player the ability to walk through
+    // walls. Host-only for other players; local works without host.
     public static void GiveNoclip(PlayerControl player)
     {
+        if (player == null) return;
+
         if (player == PlayerControl.LocalPlayer)
         {
-            player.Collider.enabled = false;
+            if (player.Collider != null) player.Collider.enabled = false;
             return;
         }
 
-        if (!AmongUsClient.Instance.AmHost)
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost)
         {
             HudManager.Instance?.Notifier?.AddDisconnectMessage("Give Noclip requires host.");
             return;
@@ -1582,23 +1652,47 @@ public static class KarakCheats
             return;
         }
 
-        if (player == null || player.Collider == null) return;
-        player.Collider.enabled = false;
-        HudManager.Instance?.Notifier?.AddDisconnectMessage($"Gave noclip to {player.Data.PlayerName}.");
+        if (player.Data == null) return;
+
+        try
+        {
+            KarakNpiShim.Active = true;
+
+            // Kill the target (only they receive it) then restore their role via
+            // the hijack player: restoring a dead player's role gives them ghost
+            // noclip while they keep playing.
+            PlayerControl hijack = SpawnHijackPlayer(player);
+            if (hijack == null) return;
+
+            BatchedMessage batch = new BatchedMessage(player.OwnerId);
+            batch.skipLocalHandling = true;
+            batch.QueueMurderPlayer(PlayerControl.LocalPlayer, player, MurderResultFlags.Succeeded);
+            batch.QueueSpawn(hijack, AmongUsClient.Instance.ClientId, SpawnFlags.None);
+            batch.QueueSetRole(hijack, player.Data.RoleType, true);
+            batch.QueueDespawn(hijack.MyPhysics);
+            batch.FinishBatch();
+
+            UnityEngine.Object.Destroy(hijack.gameObject);
+            HudManager.Instance?.Notifier?.AddDisconnectMessage($"Gave noclip to {player.Data.PlayerName}.");
+        }
+        catch { }
     }
 
-    // Change Player Level - sets another player's level via SetLevel RPC.
+    // Change Player Level - sets another player's level via the hijack player's
+    // SetLevel RPC. Host-only for others.
     public static void SetPlayerLevel(PlayerControl player, uint level)
     {
         if (player == null || player.Data == null) return;
 
+        if (level > 100000u) level = 100000u; // vanilla anticheat rejects higher
+
         if (player == PlayerControl.LocalPlayer)
         {
-            player.RpcSetLevel(level);
+            try { player.RpcSetLevel(level); } catch { }
             return;
         }
 
-        if (!AmongUsClient.Instance.AmHost)
+        if (AmongUsClient.Instance == null || !AmongUsClient.Instance.AmHost)
         {
             HudManager.Instance?.Notifier?.AddDisconnectMessage("Set Level requires host.");
             return;
@@ -1610,53 +1704,33 @@ public static class KarakCheats
             return;
         }
 
-        player.RpcSetLevel(level);
-        HudManager.Instance?.Notifier?.AddDisconnectMessage($"Set {player.Data.PlayerName}'s level to {level}.");
-    }
-
-    // Rejoin Lobby on Game End - automatically clicks Play Again when the
-    // game ends, bypassing the "exit to menu" flow.
-    private static bool _rejoinPending;
-    public static void CheckRejoinLobby()
-    {
-        if (!CheatToggles.rejoinLobby || !_rejoinPending) return;
-        _rejoinPending = false;
-
         try
         {
-            var endGameManager = _rejoinEndGameManager;
-            if (endGameManager == null) endGameManager = UnityEngine.Object.FindObjectOfType<EndGameManager>();
-            if (endGameManager == null) return;
-            endGameManager.Navigation.NextGame();
-            UnityEngine.Object.Destroy(endGameManager.Navigation.PlayAgainButton.gameObject);
+            KarakNpiShim.Active = true;
+
+            PlayerControl hijack = SpawnHijackPlayer(player);
+            if (hijack == null) return;
+
+            BatchedMessage batch = new BatchedMessage();
+            batch.QueueSpawn(hijack, AmongUsClient.Instance.ClientId, SpawnFlags.None);
+            batch.QueueSetLevel(hijack, level);
+            batch.QueueDespawn(hijack.MyPhysics);
+            batch.FinishBatch();
+
+            HudManager.Instance?.Notifier?.AddDisconnectMessage($"Set {player.Data.PlayerName}'s level to {level}.");
         }
         catch { }
     }
 
-    public static void OnGameEndForRejoin(EndGameManager endGameManager)
-    {
-        if (!CheatToggles.rejoinLobby) return;
-        _rejoinPending = true;
-        _rejoinEndGameManager = endGameManager;
-    }
-
-    private static EndGameManager _rejoinEndGameManager;
-
-    // Rejoin Lobby Cheat - auto-clicks Play Again when the game ends.
-    public static void RejoinLobbyCheat()
-    {
-        CheckRejoinLobby();
-    }
-
     // Extend Lobby Timer - sends the ExtendLobbyTimer RPC to push the lobby
     // close timer back. Called by the LobbyBehaviour.HandleRpc patch.
-    public static void ExtendLobbyTimerSend()
+    public static void ExtendLobbyTimerSend(int extensionId)
     {
         if (!CheatToggles.extendLobbyTimer || LobbyBehaviour.Instance == null) return;
         try
         {
             var batch = new BatchedMessage();
-            batch.QueueExtendLobbyTimer(0);
+            batch.QueueExtendLobbyTimer(extensionId);
             batch.FinishBatch();
         }
         catch { }

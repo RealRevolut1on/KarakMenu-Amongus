@@ -1,5 +1,6 @@
 using HarmonyLib;
 using UnityEngine;
+using Il2CppInterop.Runtime.Injection;
 
 namespace KarakMenu;
 
@@ -11,6 +12,7 @@ namespace KarakMenu;
 public static class KarakLobbyDecal
 {
     private static GraffitiHUD _hud;
+    private static bool _registered;
 
     // Exposed as MonoBehaviour so MenuUI.cs can read .enabled and the Unity
     // operator-bool null check — both work identically on MonoBehaviour.
@@ -19,6 +21,10 @@ public static class KarakLobbyDecal
     public static void Show()
     {
         if (_hud != null || Camera.main == null) return;
+        if (!_registered)
+        {
+            try { ClassInjector.RegisterTypeInIl2Cpp<GraffitiHUD>(); _registered = true; } catch { }
+        }
         var go = new GameObject("KarakMenuLobbyDecal");
         go.transform.SetParent(Camera.main.transform, false);
         _hud = go.AddComponent<GraffitiHUD>();
@@ -67,7 +73,11 @@ internal class GraffitiHUD : MonoBehaviour
 [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
 public static class LobbyBehaviour_Start_Decal
 {
-    public static void Postfix() => KarakLobbyDecal.Show();
+    public static void Postfix()
+    {
+        KarakNpiShim.Reset();
+        KarakLobbyDecal.Show();
+    }
 }
 
 [HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.OnDestroy))]

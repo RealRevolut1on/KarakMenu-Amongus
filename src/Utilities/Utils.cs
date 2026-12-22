@@ -423,7 +423,9 @@ public static class Utils
     // Gets the PlainShipRoom of room that overlaps specified position
     public static PlainShipRoom GetRoomFromPosition(Vector2 position)
     {
-        return ShipStatus.Instance == null ? null : ShipStatus.Instance.AllRooms.FirstOrDefault(
+        var ship = ShipStatus.Instance;
+        if (ship == null || ship.AllRooms == null) return null;
+        return ship.AllRooms.FirstOrDefault(
             room => room != null && room.roomArea != null && room.roomArea.OverlapPoint(position));
     }
 

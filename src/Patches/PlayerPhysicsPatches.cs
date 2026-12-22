@@ -55,7 +55,6 @@ public static class PlayerPhysics_LateUpdate
         KarakCheats.DestroyLobbyCheat();
         KarakCheats.RecreateLobbyCheat();
         KarakCheats.EndGameNowCheat();
-        KarakCheats.RejoinLobbyCheat();
         KarakCheats.ApplyZeroCdCheat();
         KarakCheats.ForceStartGameCheat();
         KarakCheats.TeleportCursorCheat();

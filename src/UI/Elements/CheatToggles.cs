@@ -213,7 +213,7 @@ public class CheatToggles
     public static bool spamTpAll;
     public static bool teleportAllToVent;
 
-    // Host-Only additions (Hydra 2.3.0 changelog port)
+    // Host-Only additions (v1.1.0 feature set)
     public static bool infiniteRoleCooldown;
     public static bool extendLobbyTimer;
     public static bool revivePlayer;

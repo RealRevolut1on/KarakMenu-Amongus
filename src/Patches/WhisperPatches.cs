@@ -11,7 +11,7 @@ public static class PlayerControl_RpcSendChat_Whisper
     // ONLY the chosen Whisper target's client instead of the normal broadcast.
     // This never calls the original method, so it also bypasses whatever
     // vanilla logic normally restricts what a dead player can send as a
-    // broadcast — the receiving client's RPC handler doesn't re-check the
+    // broadcast; the receiving client's RPC handler doesn't re-check the
     // sender's alive state before displaying an incoming SendChat, so a
     // directed send works the same whether the local player is alive or a ghost.
     public static bool Prefix(PlayerControl __instance, string chatText, ref bool __result)
@@ -22,7 +22,7 @@ public static class PlayerControl_RpcSendChat_Whisper
 
         int targetClientId = AmongUsClient.Instance.GetClientIdFromCharacter(target);
 
-        // The recipient's client has no idea this was a whisper — it just gets a
+        // The recipient's client has no idea this was a whisper; it just gets a
         // normal SendChat RPC and renders an ordinary-looking bubble. Tag the
         // delivered copy so they know nobody else in the lobby received it.
         // The sender's own echo gets the same tag so both sides read alike.
@@ -33,7 +33,7 @@ public static class PlayerControl_RpcSendChat_Whisper
         writer.Write(delivered);
         AmongUsClient.Instance.FinishRpcImmediately(writer);
 
-        // Local echo so the sender sees their own message — nobody else's
+        // Local echo so the sender sees their own message; nobody else's
         // client ever receives this RPC at all, so there's nothing to hide.
         KarakWhisper.ArmPendingEcho(target.Data.PlayerName);
         HudManager.Instance?.Chat?.AddChat(__instance, TagWhisper(chatText), false);
@@ -63,8 +63,7 @@ public static class PlayerControl_RpcSendChat_Whisper
 public static class PlayerControl_RpcSendQuickChat_Whisper
 {
     // Prefix patch of PlayerControl.RpcSendQuickChat to redirect quick chat
-    // to the chosen Whisper target only (Hydra 2.3.0: "Whisper now whispers
-    // Quick Chat messages").
+    // to the chosen Whisper target only.
     public static bool Prefix(PlayerControl __instance, QuickChatPhraseBuilderResult data, ref bool __result)
     {
         var target = KarakWhisper.Target;

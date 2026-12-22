@@ -13,6 +13,7 @@ public static class KarakImmortality
     public const int VirtualVentKey = 0x1F3F;
 
     private static bool _wasActive;
+    private static ShipStatus _lastShip;
 
     // Runs every frame from the same per-frame loop as the other cheats —
     // this also transparently handles re-entering after anything that clears
@@ -23,10 +24,17 @@ public static class KarakImmortality
     {
         if (!Utils.isPlayer || !Utils.isShip) return;
 
+        // If the host swapped in a new ShipStatus, the new ventilation system
+        // doesn't know we're in a vent even though inVent is still true, so
+        // force a fresh Enter on the new ship.
+        ShipStatus ship = ShipStatus.Instance;
+        bool newShip = ship != _lastShip;
+        if (newShip) _lastShip = ship;
+
         if (CheatToggles.immortality)
         {
             _wasActive = true;
-            if (!PlayerControl.LocalPlayer.inVent)
+            if (newShip || !PlayerControl.LocalPlayer.inVent)
                 VentilationSystem.Update(VentilationSystem.Operation.Enter, VirtualVentKey);
         }
         else if (_wasActive)
