@@ -263,6 +263,9 @@ Fork the repo, make your changes in a branch, and open a pull request with a sho
 - **[Harmony](https://github.com/pardeike/Harmony)** — method patching
 - **[Reactor docs](https://docs.reactor.gg)** and the broader Among Us modding community — protocol notes, tooling and offsets
 - **[sus.wiki](https://github.com/roobscoob/among-us-protocol)** — network protocol reference
+- **[MalumMenu](https://github.com/scp222thj/MalumMenu)** — *KarakMenu* is built on top of this menu
+- **[TenkaiMenu](https://github.com/fugodev/TenkaiMenu)** — Stole some stuff from them :)
+- **[Hydra](https://github.com/MrDiamond64/Hydra)** — Also stole some stuff from them :)
 - **Everyone who reported bugs, sent offsets and tested builds** — this menu is the result of that feedback loop
 
 ---
