@@ -43,122 +43,77 @@ Version naming: `v<mod>.<patch>-<Among Us version>`.
 <a id="installation-guide"></a>
 # 🔧 Installation Guide
 
-> [!IMPORTANT]
-> Ayy so this probably ain't gonna work on cracked versions, I didn't test it (just pay 'em $5). Use gameplay-changing features only in private lobbies with informed, consenting players and follow the [Among Us Mod Policy](https://www.innersloth.com/among-us-mod-policy/). Try not to be an idiot.
+**Steam, Epic Games, itch.io and Xbox / Microsoft Store all use the same x64 installation.**
+
+Use a legitimate copy of Among Us and only use gameplay-changing features in private lobbies with informed, consenting players. Follow the [Among Us Mod Policy](https://www.innersloth.com/among-us-mod-policy/).
 
 ## 🪟 Windows Setup
 
-### Step 1 — Download the correct release
+### 1. Download the files
 
-1. Launch Among Us normally and check the game version on the main menu.
-2. Open the [KarakMenu releases page](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases) and select the release matching that version. Expand **Assets** if necessary.
-3. Choose the appropriate download below.
+- Open [KarakMenu Releases](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases) and choose a release that matches your Among Us version.
+- Download **`KarakMenu.dll`** (the filename may include the version number).
+- If you don't already have BepInEx 6 IL2CPP x64, download the **x64 BepInEx ZIP** as well. For Among Us 19.1, you can get [BepInEx-x64.zip from v1.1.0-19.1](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/download/v1.1.0-19.1/BepInEx-x64.zip).
 
-| Download (under Assets) | Who should use it? |
+You don't need to download the source code.
+
+### 2. Find your Among Us folder
+
+Close the game before installing.
+
+| Launcher | Where to find the game folder |
 | --- | --- |
-| `BepInEx-x64-EverythingElse.zip` (older name: `BepInEx-1.0.0-x64-EverythingElse.zip`) | Fresh installation on a 64-bit game (typically Steam, Epic Games or Xbox/Microsoft Store). |
-| `BepInEx-x86-Itch.zip` (older name: `BepInEx-1.0.0-x86-Itch.zip`) | Fresh installation on a 32-bit game (typically itch.io). |
-| `KarakMenu-<version>.dll` or `KarakMenu.dll` | You already have a compatible BepInEx 6 IL2CPP installation and only need the mod or an update. |
-| `KarakMenu-source.zip` / `Source code` | Developers only; not required to play. |
+| Steam | Library → Right-click Among Us → Manage → Browse local files |
+| Epic Games | Library → Three dots next to Among Us → Manage → Folder icon |
+| itch.io | Library → Right-click Among Us → Manage → Open folder in Explorer |
+| Xbox / Microsoft Store | Xbox app → Among Us → Manage → Files → Browse |
 
-The bundled ZIPs are intended to contain both BepInEx and KarakMenu, so a separate BepInEx download should not be necessary. Release filenames may use either naming format shown above. If you download a versioned standalone DLL, rename it to `KarakMenu.dll` before placing it in the plugins folder; renaming alone does not change its SHA-256.
+Open the folder containing **`Among Us.exe`**.
 
-<details>
-<summary><b>Not sure whether you need x86 or x64?</b></summary>
+### 3. Install KarakMenu
 
-While Among Us is running, open Task Manager with **Ctrl + Shift + Esc**. In the **Details** tab, right-click a column heading, choose **Select columns**, and enable **Architecture** (called **Platform** on some Windows versions). Locate `Among Us.exe`:
+1. Extract the BepInEx ZIP directly into your Among Us folder. Skip this step if you already have compatible BepInEx installed.
+2. Rename your downloaded KarakMenu DLL to `KarakMenu.dll` if needed.
+3. Put it in `BepInEx/plugins/` (create the folder if it doesn't exist). Replace the old KarakMenu DLL and remove any duplicate copies.
 
-- **32-bit / x86:** use the x86 ZIP.
-- **64-bit / x64:** use the x64 ZIP.
-
-Choose according to the game executable, not your Windows or CPU architecture. The storefront names in the ZIP filenames are only a guide. Close Among Us completely before continuing.
-
-</details>
-
-### Step 2 — Locate your game folder
-
-Close Among Us before installing or updating any files.
-
-| Launcher | How to open the installation folder |
-| --- | --- |
-| Steam | Library → right-click Among Us → Manage → Browse local files. |
-| Epic Games | Library → three-dot menu beside Among Us → Manage → open the installation location (folder icon). |
-| itch.io | Right-click Among Us in your library → Manage → Open folder in Explorer. Open `AmongUsItch/Itch` if needed. |
-| Xbox / Microsoft Store | Xbox app → Among Us → Manage → Files → Browse. Open `Among Us/Content` if needed. |
-
-The correct folder is the one containing **`Among Us.exe`**. Do not extract into a parent folder or a separate folder named after the ZIP.
-
-### Step 3 — Install KarakMenu
-
-**Option A: Fresh installation (recommended)**
-
-1. Open the x86 or x64 ZIP you downloaded in Step 1.
-2. Extract its contents directly into the game folder from Step 2. If the archive contains an outer folder, open it and copy the contents rather than the outer folder.
-3. Check that `winhttp.dll` and the `BepInEx` folder are next to `Among Us.exe`.
-4. Check that `KarakMenu.dll` is inside `BepInEx/plugins/`. If it is missing, download the standalone DLL from the **same release** and place it there (create `plugins` if needed).
-
-**Option B: Existing compatible BepInEx 6 IL2CPP installation**
-
-1. Back up your existing KarakMenu DLL and configuration outside the game folder.
-2. Download `KarakMenu.dll` from the matching release.
-3. Copy it into `BepInEx/plugins/`, replacing the old KarakMenu DLL if present. Do not leave duplicate copies in the plugins folder.
-
-After installation, your folder should look like this (other game and loader files are omitted):
+Your folder should look like this:
 
 ```text
 Among Us/
 ├── Among Us.exe
 ├── winhttp.dll
-├── doorstop_config.ini
 └── BepInEx/
-    ├── core/
     └── plugins/
         └── KarakMenu.dll
 ```
 
-The configuration and log files are generated when BepInEx and KarakMenu run; they may not exist yet.
+Other game and BepInEx files are not shown.
 
-### Step 4 — Launch the game
+### 4. Play!
 
-1. Start Among Us through your usual launcher.
-2. The first launch may take longer while BepInEx generates the IL2CPP interop assemblies. This is expected, especially after a game update.
-3. Once the main menu appears, press **Delete (Del)** to open KarakMenu. Press it again to close the menu.
-4. If the menu does not appear, check `BepInEx/LogOutput.log` for plugin loading errors and see the [troubleshooting section](#-troubleshooting--faq) below. A BepInEx console window may also appear depending on configuration.
+Launch Among Us normally. The first launch may take a few minutes to initialize BepInEx. Press **Delete (Del)** to open or close the menu.
 
-### Step 5 — PLEASE STAR THE REPO PLEASE PLSPLSPLS
-
-> [!NOTE]
-> Epic Games is the launcher reported as tested in the v1.0.3-19.1 release notes. Other Windows launchers are expected to work but were not confirmed in those notes.
+If the menu doesn't appear, see [Troubleshooting & FAQ](#-troubleshooting--faq).
 
 ## 🐧 Linux / SteamOS
 
-KarakMenu uses the Windows version of Among Us through Proton or Wine. This setup is not confirmed as tested in the v1.0.3-19.1 release notes.
-
-### Steam / Steam Deck
-
-1. In Steam, open Among Us → **Properties → Compatibility** and enable **Force the use of a specific Steam Play compatibility tool**. Select Proton.
-2. Launch the unmodified game once to initialize its Proton environment, then close it.
-3. On Steam Deck, switch to Desktop Mode to extract files. Open the game installation folder using **Manage → Browse local files**.
-4. Follow the Windows download and extraction steps above, using the architecture of the Windows game executable. Steam installations typically use the x64 package.
-5. In **Properties → General → Launch Options**, enter:
+1. Use Proton to run Among Us in Steam (Properties → Compatibility). Launch the game once, then close it.
+2. On Steam Deck, switch to Desktop Mode. Follow the Windows installation steps above.
+3. In Steam → Among Us → Properties → General → Launch Options, enter:
 
    ```sh
    WINEDLLOVERRIDES="winhttp.dll=n,b" %command%
    ```
 
-6. Start the game, allow BepInEx to finish initializing, and press **Delete**. On Steam Deck, use a physical keyboard or map a controller button to Delete through Steam Input.
+4. Launch the game and press **Delete**. On Steam Deck, map a controller button to Delete.
 
-### Other Wine-based launchers
-
-Install the matching Windows package into the directory containing `Among Us.exe`. Configure the game-specific Wine prefix to load the native `winhttp` DLL before the builtin version using `winecfg` (Libraries tab). See the [official BepInEx Proton/Wine guide](https://docs.bepinex.dev/articles/advanced/proton_wine.html) for details.
+For other Wine-based launchers, see the [BepInEx Proton/Wine guide](https://docs.bepinex.dev/articles/advanced/proton_wine.html). Linux/SteamOS compatibility has not been confirmed by testing in the release notes.
 
 ## 🔄 Updating or uninstalling
 
-- **Update:** close the game, choose a release matching the new game version, and replace `BepInEx/plugins/KarakMenu.dll`. If the release requires a different BepInEx version, follow its installation notes. Back up your configuration first.
-- **Uninstall KarakMenu only:** close the game and remove `BepInEx/plugins/KarakMenu.dll`. Other BepInEx mods can remain installed.
-- **Restore an unmodded game:** after backing up any mods and settings, remove the BepInEx/Doorstop files you added (including `winhttp.dll`, `doorstop_config.ini` and the `BepInEx` folder if no other mods use it). Remove the Proton launch override if you added one. Verify game files through your launcher if necessary; verification alone may not remove extra mod files.
-
-See [Using the Menu](#-using-the-menu) for controls and [Troubleshooting & FAQ](#-troubleshooting--faq) for common issues.
+- **Update:** Close the game, download the new compatible KarakMenu DLL and replace the old one in `BepInEx/plugins/`.
+- **Uninstall KarakMenu:** Close the game and remove `KarakMenu.dll` from `BepInEx/plugins/`.
+- **Remove BepInEx completely:** Back up your mods and settings, then remove the BepInEx/Doorstop files you added, including `winhttp.dll`, `doorstop_config.ini` and the `BepInEx` folder. Remove the Proton launch option if you added one.
 
 # 🔥 Menu Features
 
