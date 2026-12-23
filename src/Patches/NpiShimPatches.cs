@@ -16,6 +16,12 @@ public static class KarakNpiShim
     }
 }
 
+[HarmonyPatch(typeof(LobbyBehaviour), nameof(LobbyBehaviour.Start))]
+public static class LobbyBehaviour_Start_NpiShimReset
+{
+    public static void Postfix() => KarakNpiShim.Reset();
+}
+
 [HarmonyPatch(typeof(PlayerControl), nameof(PlayerControl.RpcShapeshift))]
 public static class PlayerControl_RpcShapeshift_NpiShim
 {

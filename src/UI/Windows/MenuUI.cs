@@ -139,8 +139,6 @@ public class MenuUI : MonoBehaviour
         var stamp = ModManager.Instance.ModStamp;
         if (stamp) stamp.enabled = !(KarakMenu.inStealthMode || KarakMenu.isPanicked);
 
-        if (KarakLobbyDecal.Instance) KarakLobbyDecal.Instance.enabled = !(KarakMenu.inStealthMode || KarakMenu.isPanicked);
-
         if (CheatToggles.openConfig) { Utils.OpenConfigFile(); CheatToggles.openConfig = false; }
         if (CheatToggles.reloadConfig) { KarakMenu.Plugin.Config.Reload(); CheatToggles.reloadConfig = false; }
         if (CheatToggles.saveProfile) { CheatToggles.saveProfile = false; CheatToggles.SaveTogglesToProfile(); }
