@@ -73,8 +73,7 @@ Open the folder containing **`Among Us.exe`**.
 ### 3. Install KarakMenu
 
 1. Extract the BepInEx ZIP directly into your Among Us folder. Skip this step if you already have compatible BepInEx installed.
-2. Rename your downloaded KarakMenu DLL to `KarakMenu.dll` if needed.
-3. Put it in `BepInEx/plugins/` (create the folder if it doesn't exist). Replace the old KarakMenu DLL and remove any duplicate copies.
+2. Put it in `BepInEx/plugins/` (create the folder if it doesn't exist). Replace the old KarakMenu DLL and remove any duplicate copies.
 
 Your folder should look like this:
 
@@ -84,7 +83,7 @@ Among Us/
 ├── winhttp.dll
 └── BepInEx/
     └── plugins/
-        └── KarakMenu.dll
+        └── KarakMenu-(version).dll
 ```
 
 Other game and BepInEx files are not shown.
@@ -109,10 +108,11 @@ If the menu doesn't appear, see [Troubleshooting & FAQ](#-troubleshooting--faq).
 
 For other Wine-based launchers, see the [BepInEx Proton/Wine guide](https://docs.bepinex.dev/articles/advanced/proton_wine.html). Linux/SteamOS compatibility has not been confirmed by testing in the release notes.
 
+<a id="Updating or uninstalling"></a>
 ## 🔄 Updating or uninstalling
 
-- **Update:** Close the game, download the new compatible KarakMenu DLL and replace the old one in `BepInEx/plugins/`.
-- **Uninstall KarakMenu:** Close the game and remove `KarakMenu.dll` from `BepInEx/plugins/`.
+- **Update:** Close the game, download the new compatible KarakMenu DLL and replace the old one in `Among Us/BepInEx/plugins/`.
+- **Uninstall KarakMenu:** Close the game and remove `KarakMenu.dll` from `Among Us/BepInEx/plugins/`.
 - **Remove BepInEx completely:** Back up your mods and settings, then remove the BepInEx/Doorstop files you added, including `winhttp.dll`, `doorstop_config.ini` and the `BepInEx` folder. Remove the Proton launch option if you added one.
 
 # 🔥 Menu Features
