@@ -63,25 +63,25 @@ public class ConfigTab : ITab
                 : "";
         }
 
-        GUILayout.Label($"Currently showing: <b>{KarakMenu.spoofLevel.Value}</b>",
+        uint? currentLevel = KarakSpoof.CurrentLevel;
+        string showing = currentLevel.HasValue ? currentLevel.Value.ToString() : "—";
+        GUILayout.Label($"Currently showing: <b>{showing}</b>",
             GUIStylePreset.Label);
 
         GUILayout.BeginHorizontal();
         GUILayout.Label("Level", GUIStylePreset.Label, GUILayout.Width(40f));
-        string before = _spoofLevelText;
         _spoofLevelText = KarakUI.TextInput(_spoofLevelText, "spoof-level", GUILayout.ExpandWidth(true));
         if (KarakUI.Button("Apply", GUILayout.Width(70f), GUILayout.Height(26f)))
         {
             ApplySpoofLevel();
         }
-        else if (_spoofLevelText != before)
+        if (KarakUI.Button("Stop", GUILayout.Width(70f), GUILayout.Height(26f)))
         {
-            // Apply as the user types so no separate click is ever required.
-            ApplySpoofLevel();
+            StopSpoofLevel();
         }
         GUILayout.EndHorizontal();
 
-        GUILayout.Label("Type any level from 1 to 100001 (no decimals), then Apply.",
+        GUILayout.Label("Type any level from 1 to 100001 (no decimals), then Apply. Stop restores your real level.",
             GUIStylePreset.Label);
         KarakUI.EndSection();
     }
@@ -100,5 +100,11 @@ public class ConfigTab : ITab
         _spoofLevelText = clamped.ToString();
         KarakMenu.spoofLevel.Value = _spoofLevelText;
         KarakSpoof.SpoofLevel();
+    }
+
+    private void StopSpoofLevel()
+    {
+        _spoofLevelText = "";
+        KarakSpoof.StopSpoofing();
     }
 }

@@ -140,7 +140,7 @@ public static class VersionShower_Start
     {
         if (KarakMenu.inStealthMode || KarakMenu.isPanicked) return;
 
-        __instance.text.text = $"KarakMenu v{KarakMenu.karakVersion}";
+        __instance.text.text = $"KarakMenu v{KarakMenu.karakVersion}-{KarakMenu.auVersion}";
     }
 }
 
