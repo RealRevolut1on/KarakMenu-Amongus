@@ -17,6 +17,7 @@ public static class PlayerPhysics_LateUpdate
         // player to draw ESP on everyone, not just the local player.
         KarakESP.PlayerNametags(__instance);
         KarakESP.SeeGhostsCheat(__instance);
+        PhantomSilhouette.Tick(__instance);
         TracersHandler.DrawPlayerTracer(__instance);
 
         // Everything below operates on global state (PlayerControl.LocalPlayer,

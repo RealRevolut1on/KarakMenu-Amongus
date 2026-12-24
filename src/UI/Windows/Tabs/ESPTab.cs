@@ -38,6 +38,7 @@ public class ESPTab : ITab
         CheatToggles.seeRoles = KarakUI.Toggle(CheatToggles.seeRoles, "See Roles");
         CheatToggles.seeGhosts = KarakUI.Toggle(CheatToggles.seeGhosts, "See Ghosts");
         CheatToggles.seePlayersInVents = KarakUI.Toggle(CheatToggles.seePlayersInVents, "Highlight Players in Vents");
+        CheatToggles.seePhantomSilhouette = KarakUI.Toggle(CheatToggles.seePhantomSilhouette, "See Phantom Silhouette");
         CheatToggles.seeCooldown = KarakUI.Toggle(CheatToggles.seeCooldown, "See Cooldown");
         CheatToggles.noShadows = KarakUI.Toggle(CheatToggles.noShadows, "No Shadows");
         CheatToggles.taskArrows = KarakUI.Toggle(CheatToggles.taskArrows, "Task Arrows");

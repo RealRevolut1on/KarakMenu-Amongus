@@ -127,7 +127,7 @@ Btw this most likely doesn't work on cracked Among Us, you can try if you want. 
 # 🔥 Menu Features
 
 - **Combat** — no-clip, invert controls, immortality, custom speed, teleport to cursor or to any player, vent teleporting and spam-teleport
-- **Visuals** — see roles, ghosts, player info and lobby info; live kill-cooldown estimates; vent highlighting; tracers and minimap tracking by team; freecam, zoom-out and spectate
+- **Visuals** — see roles, ghosts, phantom silhouettes, player info and lobby info; live kill-cooldown estimates; vent highlighting; tracers and minimap tracking by team; freecam, zoom-out and spectate
 - **Roles** — kill reach, auto-kill, shapeshifter/phantom/tracker/engineer/scientist tweaks, task menu, role swapping
 - **Players** — per-player rows with speed, shapeshift, disco, jail, kick and vote-kick actions
 - **Ship** — sabotage control, door and vent tools, auto-report, spawn spore clouds, unlock vents

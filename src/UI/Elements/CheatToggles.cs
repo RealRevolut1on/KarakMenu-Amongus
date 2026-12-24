@@ -52,6 +52,7 @@ public class CheatToggles
     public static bool noShadows;
     public static bool seeGhosts;
     public static bool seePlayersInVents;
+    public static bool seePhantomSilhouette;
     public static bool seeCooldown;
     public static bool seeRoles;
     public static bool seePlayerInfo;
