@@ -30,7 +30,7 @@ public partial class KarakMenu : BasePlugin
     public static ProtectUI protectUI;
     public static KeybindListener keybindListener;
 
-    public static string karakVersion = "1.1.1";
+    public static string karakVersion = "1.1.2";
     public static string auVersion = "19.1";
     public static List<string> supportedAU = new List<string> { "2026.9.29", "2026.6.5", "2026.3.31" };
     public static bool isPanicked = false;

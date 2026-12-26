@@ -5,6 +5,46 @@ using System.Text.RegularExpressions;
 
 namespace KarakMenu;
 
+[HarmonyPatch(typeof(ChatController), "Awake")]
+public static class ChatController_Awake
+{
+    // Grow the chat bubble pool so the chat keeps far more message history
+    // before the oldest bubbles are recycled. The pool is still built lazily
+    // through InitPool, then poolSize is restored to the enlarged capacity.
+    private const int TargetChatHistory = 150;
+
+    public static void Postfix(ChatController __instance)
+    {
+        try
+        {
+            var pool = __instance.chatBubblePool;
+            if (pool != null && pool.Prefab != null)
+            {
+                int current = pool.InUse + pool.NotInUse;
+                if (current < TargetChatHistory)
+                {
+                    pool.poolSize = TargetChatHistory - current;
+                    pool.InitPool(pool.Prefab);
+                    pool.poolSize = TargetChatHistory;
+                }
+            }
+
+            var scroller = __instance.scroller;
+            if (scroller != null)
+            {
+                // Make wheel scrolling through the retained history comfortable
+                // and usable anywhere while the chat is open.
+                scroller.ScrollWheelSpeed = 1f;
+                scroller.MouseMustBeOverToScroll = false;
+            }
+        }
+        catch (Exception e)
+        {
+            ChatController.Logger.Error(e.ToString(), null);
+        }
+    }
+}
+
 [HarmonyPatch(typeof(ChatController), nameof(ChatController.AddChat))]
 public static class ChatController_AddChat
 {

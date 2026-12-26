@@ -58,83 +58,18 @@ public class TasksUI : MonoBehaviour
 
         _scrollPosition = GUILayout.BeginScrollView(_scrollPosition, false, true);
 
+        _scrollPosition = GUILayout.BeginScrollView(_scrollPosition, false, true);
+
+        var localPlayer = PlayerControl.LocalPlayer;
+        if (localPlayer != null)
+        {
+            DrawPlayer(localPlayer);
+        }
+
         foreach (var player in PlayerControl.AllPlayerControls)
         {
-            if (!player.Data || !player.Data.Role || string.IsNullOrEmpty(player.Data.PlayerName)) continue;
-
-            GUILayout.BeginVertical();
-
-            var nameKey = player.Data.PlayerName;
-            _expandedPlayers.TryGetValue(nameKey, out var expanded);
-            var arrow = expanded ? "\u25BC" : "\u25B6"; // ▼ or ▶
-
-            var taskCount = player.myTasks.Count;
-            var completeCount = player.myTasks.ToArray().Count(t => t.IsComplete);
-
-            if (player == PlayerControl.LocalPlayer && player.Data.IsDead)
-            {
-                taskCount -= 1;
-            }
-            if (player == PlayerControl.LocalPlayer && Utils.isAnySabotageActive)
-            {
-                taskCount -= 1;
-            }
-            if (player == PlayerControl.LocalPlayer && player.Data.Role.IsImpostor)
-            {
-                taskCount -= 1;
-            }
-
-            if (GUILayout.Button($"{arrow} [{completeCount}/{taskCount}] <color=#{ColorUtility.ToHtmlStringRGB(player.Data.Color)}>{nameKey}</color>", _playerHeaderStyle))
-            {
-                _expandedPlayers[nameKey] = !expanded;
-                expanded = !expanded;
-            }
-
-            if (expanded)
-            {
-                GUILayout.BeginHorizontal();
-
-                GUILayout.BeginVertical();
-
-                foreach (var task in player.myTasks)
-                {
-                    // Do some checks to not show texts: sabotage active, dead hint, impostor hint
-                    if (task.TaskType is TaskTypes.ResetReactor or TaskTypes.RestoreOxy or TaskTypes.FixLights or TaskTypes.FixComms or TaskTypes.ResetSeismic or TaskTypes.StopCharles or TaskTypes.MushroomMixupSabotage) continue;
-
-                    _tasksString.Clear();
-                    task.AppendTaskText(_tasksString);
-                    //_tasksString.Append($"Task Type: {task.TaskType.ToString()}");
-                    var taskText = _tasksString.ToString();
-
-                    if (taskText.Contains("You're dead") || taskText.Contains("Sabotage and kill")) continue;
-
-                    GUILayout.BeginHorizontal();
-                    GUILayout.Label(taskText.Replace("\n", "").Replace("</color>", "").Replace("<color=#00DD00FF>", "").Replace("<color=#FFFF00FF>", ""), GUIStylePreset.Label);
-                    GUILayout.FlexibleSpace();
-
-                    if (task.IsComplete)
-                    {
-                        GUILayout.Label("<color=#00ff00>✔ Complete</color>", GUIStylePreset.Label);
-                    }
-                    else
-                    {
-                        if (player == PlayerControl.LocalPlayer)
-                        {
-                            if (GUILayout.Button("Complete", GUIStylePreset.NormalButton))
-                            {
-                                Utils.CompleteTask(task);
-                            }
-                        }
-                    }
-                    GUILayout.EndHorizontal();
-                }
-
-                GUILayout.EndVertical();
-
-                GUILayout.EndHorizontal();
-            }
-
-            GUILayout.EndVertical();
+            if (player == null || player == localPlayer) continue;
+            DrawPlayer(player);
         }
 
         GUILayout.EndScrollView();
@@ -144,8 +79,92 @@ public class TasksUI : MonoBehaviour
             CheatToggles.completeMyTasks = true;
         }
 
+        if (Event.current.type == EventType.Repaint)
+        {
+            KarakUI.DrawHighlightRing(GUILayoutUtility.GetLastRect());
+        }
+
         GUILayout.EndVertical();
 
         GUI.DragWindow();
+    }
+
+    private void DrawPlayer(PlayerControl player)
+    {
+        if (!player.Data || !player.Data.Role || string.IsNullOrEmpty(player.Data.PlayerName)) return;
+
+        GUILayout.BeginVertical();
+
+        var nameKey = player.Data.PlayerName;
+        _expandedPlayers.TryGetValue(nameKey, out var expanded);
+        var arrow = expanded ? "\u25BC" : "\u25B6"; // ▼ or ▶
+
+        var taskCount = player.myTasks.Count;
+        var completeCount = player.myTasks.ToArray().Count(t => t.IsComplete);
+
+        if (player == PlayerControl.LocalPlayer && player.Data.IsDead)
+        {
+            taskCount -= 1;
+        }
+        if (player == PlayerControl.LocalPlayer && Utils.isAnySabotageActive)
+        {
+            taskCount -= 1;
+        }
+        if (player == PlayerControl.LocalPlayer && player.Data.Role.IsImpostor)
+        {
+            taskCount -= 1;
+        }
+
+        if (GUILayout.Button($"{arrow} [{completeCount}/{taskCount}] <color=#{ColorUtility.ToHtmlStringRGB(player.Data.Color)}>{nameKey}</color>", _playerHeaderStyle))
+        {
+            _expandedPlayers[nameKey] = !expanded;
+            expanded = !expanded;
+        }
+
+        if (expanded)
+        {
+            GUILayout.BeginHorizontal();
+
+            GUILayout.BeginVertical();
+
+            foreach (var task in player.myTasks)
+            {
+                // Do some checks to not show texts: sabotage active, dead hint, impostor hint
+                if (task.TaskType is TaskTypes.ResetReactor or TaskTypes.RestoreOxy or TaskTypes.FixLights or TaskTypes.FixComms or TaskTypes.ResetSeismic or TaskTypes.StopCharles or TaskTypes.MushroomMixupSabotage) continue;
+
+                _tasksString.Clear();
+                task.AppendTaskText(_tasksString);
+                //_tasksString.Append($"Task Type: {task.TaskType.ToString()}");
+                var taskText = _tasksString.ToString();
+
+                if (taskText.Contains("You're dead") || taskText.Contains("Sabotage and kill")) continue;
+
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(taskText.Replace("\n", "").Replace("</color>", "").Replace("<color=#00DD00FF>", "").Replace("<color=#FFFF00FF>", ""), GUIStylePreset.Label);
+                GUILayout.FlexibleSpace();
+
+                if (task.IsComplete)
+                {
+                    GUILayout.Label("<color=#00ff00>✔ Complete</color>", GUIStylePreset.Label);
+                }
+                else
+                {
+                    if (player == PlayerControl.LocalPlayer)
+                    {
+                        if (GUILayout.Button("Complete", GUIStylePreset.NormalButton))
+                        {
+                            Utils.CompleteTask(task);
+                        }
+                    }
+                }
+                GUILayout.EndHorizontal();
+            }
+
+            GUILayout.EndVertical();
+
+            GUILayout.EndHorizontal();
+        }
+
+        GUILayout.EndVertical();
     }
 }

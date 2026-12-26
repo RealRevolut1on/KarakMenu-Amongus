@@ -328,30 +328,6 @@ public static class IntroCutscene_CoBegin
     // Prefix patch of IntroCutscene.CoBegin to force the LocalPlayer's role to a specified role
     public static void Prefix()
     {
-        // Assign the roles chosen in the Assign Roles menu (host only)
-        if (Utils.isHost && RolesUI.AssignedRoles.Count > 0)
-        {
-            foreach (var pair in RolesUI.AssignedRoles)
-            {
-                PlayerControl player = null;
-                foreach (var p in PlayerControl.AllPlayerControls)
-                {
-                    if (p.PlayerId == pair.Key)
-                    {
-                        player = p;
-                        break;
-                    }
-                }
-
-                if (player != null && player.Data.RoleType != pair.Value)
-                {
-                    DestroyableSingleton<RoleManager>.Instance.SetRole(player, pair.Value);
-                }
-            }
-
-            RolesUI.AssignedRoles.Clear();
-        }
-
         if (!Utils.isHost || !CheatToggles.forcedRole.HasValue) return;
 
         var forcedRole = CheatToggles.forcedRole.Value;

@@ -52,6 +52,7 @@ public static class KarakUI
         _tabRowIdleBg = _tabRowActiveBg = null;
         _subwindowStyle = _windowTitle = _brandStyle = _actionButton = _swatch = _cornerDotStyle = null;
         _normalRowStyle = _selectedRowStyle = null;
+        _ringStyle = null;
     }
 
     // ------------------------------------------------------------------
@@ -922,6 +923,68 @@ public static class KarakUI
             sb.Append("<color=#").Append(ColorUtility.ToHtmlStringRGB(c)).Append('>').Append(text[i]).Append("</color>");
         }
         return sb.ToString();
+    }
+
+    // ------------------------------------------------------------------
+    // Focus ring — rounded outline used to highlight important buttons.
+    // Non-RGB mode uses the current accent color; RGB mode flows the hue
+    // around the perimeter using cached white segments tinted at draw time.
+    // ------------------------------------------------------------------
+    private static GUIStyle _ringStyle;
+
+    public static void DrawHighlightRing(Rect rect, float thickness = 2.5f, float expand = 2.5f)
+    {
+        EnsureCurrent();
+        _ringStyle ??= new GUIStyle
+        {
+            normal = { background = KarakTheme.WhiteRoundedRect(1.5f, 8) }
+        };
+
+        var r = new Rect(rect.x - expand, rect.y - expand, rect.width + expand * 2f, rect.height + expand * 2f);
+        float radius = Mathf.Min(6f, Mathf.Min(r.width, r.height) * 0.5f);
+        float cr = Mathf.Max(0.5f, radius - thickness * 0.5f);
+        float half = thickness * 0.5f;
+        var saved = GUI.color;
+        float alpha = saved.a;
+
+        void Seg(float x, float y)
+        {
+            var c = KarakTheme.RgbMode ? RgbAt(x, 260f) : KarakTheme.Accent;
+            GUI.color = new Color(c.r, c.g, c.b, alpha);
+            GUI.Box(new Rect(x - half, y - half, thickness, thickness), GUIContent.none, _ringStyle);
+        }
+
+        float step = Mathf.Max(1.5f, thickness * 0.6f);
+
+        int n = Mathf.Max(2, Mathf.CeilToInt((r.width - radius * 2f) / step));
+        for (int i = 0; i <= n; i++)
+        {
+            float x = Mathf.Lerp(r.x + radius, r.xMax - radius, i / (float)n);
+            Seg(x, r.y + half);
+            Seg(x, r.yMax - half);
+        }
+
+        n = Mathf.Max(2, Mathf.CeilToInt((r.height - radius * 2f) / step));
+        for (int i = 0; i <= n; i++)
+        {
+            float y = Mathf.Lerp(r.y + radius, r.yMax - radius, i / (float)n);
+            Seg(r.x + half, y);
+            Seg(r.xMax - half, y);
+        }
+
+        int arc = Mathf.Max(4, Mathf.CeilToInt(radius * 1.6f / step));
+        for (int i = 0; i <= arc; i++)
+        {
+            float a = i / (float)arc * Mathf.PI * 0.5f;
+            float cos = (float)Math.Cos(a) * cr;
+            float sin = (float)Math.Sin(a) * cr;
+            Seg(r.x + radius - cos, r.y + radius - sin);
+            Seg(r.xMax - radius + cos, r.y + radius - sin);
+            Seg(r.xMax - radius + cos, r.yMax - radius + sin);
+            Seg(r.x + radius - cos, r.yMax - radius + sin);
+        }
+
+        GUI.color = saved;
     }
 
     // ------------------------------------------------------------------

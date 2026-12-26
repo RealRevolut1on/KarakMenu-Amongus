@@ -26,7 +26,7 @@
 
 | KarakMenu Version | Among Us Version | Release |
 |-------------------|------------------|---------|
-| **v1.1.1-19.1** | **19.1** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.1.1-19.1) |
+| **v1.1.2-19.1** | **19.1** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.1.2-19.1) |
 | **v1.1.0-19.1** | **19.1** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.1.0-19.1) |
 | **v1.0.3-19.1** | **19.1** | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.3-19.1) |
 | **v1.0.3-19** | **19** (`2026.9.29`) | [Download](https://github.com/RealRevolut1on/KarakMenu-Amongus/releases/tag/v1.0.3-19) |
